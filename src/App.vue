@@ -22,6 +22,8 @@
       @leaderboard="leaderboard = true"
     />
 
+    <WeeklyRewardsHost />
+
     <!-- Pravila igre -->
     <v-dialog v-model="rules" max-width="480">
       <v-card class="dialog-card pa-6">
@@ -119,6 +121,9 @@
 import { ref } from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+
+import WeeklyRewardsHost
+  from '@/components/rewards/WeeklyRewardsHost.vue'
 
 const rules = ref(false)
 const statistics = ref(false)

@@ -113,6 +113,7 @@
       <!-- DEVELOPER TOOLS -->
 
       <AdminDeveloperTools />
+      <AdminWeeklyRewardPreview />
 
       <!-- STATISTIKA -->
 
@@ -626,6 +627,9 @@ import AdminChallengePublish
 
 import AdminDeveloperTools
   from '@/components/admin/AdminDeveloperTools.vue'
+
+import AdminWeeklyRewardPreview
+  from '@/components/admin/AdminWeeklyRewardPreview.vue'
 
 const authStore = useAuthStore()
 const adminStore = useAdminStore()

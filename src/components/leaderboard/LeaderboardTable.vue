@@ -3,18 +3,43 @@
   <div class="table-card">
     <div class="table-scroll">
 
-      <table class="leaderboard-table">
+      <table
+        class="leaderboard-table"
+        :class="{ 'weekly-table': weekly }"
+        :aria-label="
+          weekly
+            ? 'Tjedna rang-lista'
+            : 'Dnevna rang-lista'
+        "
+      >
 
         <thead>
           <tr>
             <th scope="col">Mjesto</th>
             <th scope="col">Igrač</th>
-            <th scope="col" class="center">
+
+            <th
+              v-if="weekly"
+              scope="col"
+              class="center"
+            >
+              Izazovi
+            </th>
+
+            <th
+              scope="col"
+              class="center correct-column"
+            >
               Točno
             </th>
-            <th scope="col" class="center time-column">
+
+            <th
+              scope="col"
+              class="center time-column"
+            >
               Vrijeme
             </th>
+
             <th scope="col" class="right">
               Bodovi
             </th>
@@ -26,57 +51,79 @@
           <tr
             v-for="player in players"
             :key="player.username"
-            :class="{
-              'my-row': isMe(player)
-            }"
+            :class="{ 'my-row': isMe(player) }"
           >
 
             <!-- PLASMAN -->
 
             <td class="rank-cell">
-
               <span
                 class="rank-number"
-                :class="
-                  'rank-' + player.placement
-                "
+                :class="'rank-' + player.placement"
               >
                 {{ player.placement }}.
               </span>
+            </td>
+
+            <!-- IDENTITET IGRAČA -->
+
+            <td class="identity-cell">
+
+              <PlayerIdentity
+                :player="player"
+                :is-me="isMe(player)"
+              />
 
             </td>
 
-            <!-- IGRAČ -->
+            <!-- TJEDNI NAPREDAK -->
 
-            <td>
-              <div class="player-cell">
+            <td
+              v-if="weekly"
+              class="center games-cell"
+            >
 
-                <div class="avatar">
-                  {{ initial(player.username) }}
-                </div>
+              <div
+                class="games-count"
+                :class="{
+                  'perfect-week':
+                    Number(player.games_played) === 7
+                }"
+              >
 
-                <div class="player-details">
+                <v-icon
+                  v-if="Number(player.games_played) === 7"
+                  size="16"
+                >
+                  mdi-fire
+                </v-icon>
 
-                  <strong>
-                    {{ player.username }}
-                  </strong>
-
-                  <span
-                    v-if="isMe(player)"
-                    class="me-label"
-                  >
-                    TI
-                  </span>
-
-                </div>
+                {{ player.games_played }}/7
 
               </div>
+
+              <div
+                class="games-dots"
+                aria-hidden="true"
+              >
+
+                <span
+                  v-for="day in 7"
+                  :key="day"
+                  :class="{
+                    'dot-completed':
+                      day <= Number(player.games_played)
+                  }"
+                />
+
+              </div>
+
             </td>
 
             <!-- TOČNI ODGOVORI -->
 
-            <td class="center correct-cell">
-              {{ player.correct_answers }}/7
+            <td class="center correct-cell correct-column">
+              {{ player.correct_answers }}/{{ questionCount(player) }}
             </td>
 
             <!-- VRIJEME -->
@@ -94,6 +141,7 @@
           </tr>
 
         </tbody>
+
       </table>
 
     </div>
@@ -101,7 +149,11 @@
 </template>
 
 <script setup>
+import PlayerIdentity
+  from '@/components/players/PlayerIdentity.vue'
+
 const props = defineProps({
+
   players: {
     type: Array,
     default: () => [],
@@ -111,6 +163,17 @@ const props = defineProps({
     type: String,
     default: '',
   },
+
+  totalQuestions: {
+    type: Number,
+    default: 7,
+  },
+
+  weekly: {
+    type: Boolean,
+    default: false,
+  },
+
 })
 
 function isMe(player) {
@@ -120,30 +183,32 @@ function isMe(player) {
   )
 }
 
-function initial(username) {
-  return Array.from(
-    username || '?'
-  )[0].toUpperCase()
+function questionCount(player) {
+
+  if (props.weekly) {
+    return Number(player.games_played || 0) * 7
+  }
+
+  return props.totalQuestions
 }
 
+const numberFormatter =
+  new Intl.NumberFormat('hr-HR')
+
 function formatNumber(value) {
-  return new Intl.NumberFormat(
-    'hr-HR'
-  ).format(value)
+  return numberFormatter.format(value)
 }
 
 function formatTime(milliseconds) {
-  const seconds =
-    Math.floor(
-      Math.max(
-        0,
-        Number(milliseconds) || 0
-      ) / 1000
-    )
 
-  const minutes = Math.floor(
-    seconds / 60
+  const seconds = Math.floor(
+    Math.max(
+      0,
+      Number(milliseconds) || 0
+    ) / 1000
   )
+
+  const minutes = Math.floor(seconds / 60)
 
   const remaining = seconds % 60
 
@@ -161,6 +226,7 @@ function formatTime(milliseconds) {
   border: 1px solid #d8d5ca;
   border-radius: 14px;
   overflow: hidden;
+  min-width: 0;
 }
 
 .table-scroll {
@@ -182,19 +248,24 @@ function formatTime(milliseconds) {
 .leaderboard-table th {
   padding: 16px 14px;
   font-size: 12px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  font-weight: 600;
   white-space: nowrap;
 }
 
 .leaderboard-table td {
   padding: 14px;
   border-bottom: 1px solid #e5e2d8;
+  vertical-align: middle;
 }
 
 .leaderboard-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.leaderboard-table tbody tr {
+  transition: background 150ms ease;
 }
 
 .leaderboard-table tbody tr:hover {
@@ -204,6 +275,8 @@ function formatTime(milliseconds) {
 .leaderboard-table tbody tr.my-row {
   background: #fef3c7;
 }
+
+/* PLASMAN */
 
 .rank-cell {
   width: 80px;
@@ -236,39 +309,50 @@ function formatTime(milliseconds) {
   background: #deb38a;
 }
 
-.player-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* IDENTITET */
+
+.identity-cell {
+  min-width: 0;
 }
 
-.avatar {
+/* TJEDNI NAPREDAK */
+
+.games-cell {
+  white-space: nowrap;
+}
+
+.games-count {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: #f0ede3;
+  gap: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.perfect-week {
+  color: #15803d;
+}
+
+.games-dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.games-dots span {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  font-weight: 700;
-  flex-shrink: 0;
+  background: #d8d5ca;
 }
 
-.player-details {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.games-dots .dot-completed {
+  background: #ca8a04;
 }
 
-.me-label {
-  display: inline-block;
-  color: #181818;
-  background: #facc15;
-  padding: 2px 6px;
-  margin-left: 6px;
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 10px;
-}
+/* OSTALI STUPCI */
 
 .center {
   text-align: center;
@@ -281,13 +365,21 @@ function formatTime(milliseconds) {
 .correct-cell {
   color: #15803d;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .score-cell {
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+
+.time-column {
+  white-space: nowrap;
+}
+
+/* MOBITELI */
 
 @media (max-width: 600px) {
 
@@ -310,18 +402,6 @@ function formatTime(milliseconds) {
     min-height: 28px;
   }
 
-  .player-cell {
-    gap: 6px;
-  }
-
-  .player-details {
-    font-size: 12px;
-  }
-
-  .avatar {
-    display: none;
-  }
-
   .time-column {
     display: none;
   }
@@ -330,8 +410,44 @@ function formatTime(milliseconds) {
     font-size: 16px;
   }
 
-  .correct-cell {
+  .correct-cell,
+  .games-count {
     font-size: 12px;
+  }
+
+  .games-dots {
+    gap: 2px;
+  }
+
+  .games-dots span {
+    width: 5px;
+    height: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .weekly-table .correct-column {
+    display: none;
+  }
+
+  .weekly-table :deep(.identity-avatar) {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 10px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .leaderboard-table tbody tr {
+    transition: none;
   }
 }
 </style>

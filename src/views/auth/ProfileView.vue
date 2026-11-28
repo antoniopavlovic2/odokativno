@@ -321,6 +321,10 @@
           <!-- STATISTIKA I TJEDNI STREAK -->
 
 <PlayerStatistics compact />
+<PlayerLeagueMedals
+  v-if="profile"
+  :username="profile.username"
+/>
 
 <!-- KOLEKCIJA -->
 
@@ -588,6 +592,9 @@ import AdminXPTools
 
   import PlayerStatistics
   from '@/components/statistics/PlayerStatistics.vue'
+
+import PlayerLeagueMedals
+  from '@/components/players/PlayerLeagueMedals.vue'
 
 const router = useRouter()
 

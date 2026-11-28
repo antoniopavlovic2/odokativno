@@ -182,6 +182,65 @@ const routes = [
   },
 
   {
+  path: '/igrac/:username',
+  name: 'public-player',
+
+  component: () =>
+    import('@/views/PublicPlayerView.vue'),
+
+  meta: {
+
+    title: 'Profil igrača | ODOKATIVNO.',
+
+    description:
+      'Level, statistika i postignuća igrača dnevnog kviza ODOKATIVNO.',
+
+    robots: 'noindex, nofollow',
+
+  },
+},
+{
+  path: '/rang-lista/tjedna',
+
+  name: 'weekly-leaderboard',
+
+  component: () =>
+    import('@/views/WeeklyLeaderboardView.vue'),
+
+  meta: {
+
+    title:
+      'Tjedna rang-lista | ODOKATIVNO.',
+
+    description:
+      'Natječi se u tjednoj ligi dnevnog kviza ODOKATIVNO. Sedam izazova, 4.900 mogućih bodova i novi pobjednici svakog tjedna.',
+
+    robots: 'index, follow',
+
+  },
+},
+{
+  path: '/rang-lista/povijest/:weekStart?',
+
+  name: 'weekly-history',
+
+  component: () =>
+    import('@/views/WeeklyHistoryView.vue'),
+
+  meta: {
+
+    title:
+      'Dvorana slavnih | ODOKATIVNO.',
+
+    description:
+      'Povijest tjednih liga, najbolji igrači, konačne rang-liste i pobjednici dnevnog kviza ODOKATIVNO.',
+
+    robots: 'index, follow',
+
+  },
+},
+
+  {
   path: '/novcanik',
   name: 'wallet',
   component: () => import('@/views/WalletView.vue'),

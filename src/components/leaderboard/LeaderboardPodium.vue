@@ -7,11 +7,13 @@
   >
 
     <div class="podium-heading">
+
       <v-icon size="22">
         mdi-trophy-outline
       </v-icon>
 
-      <h2>Najbolji danas</h2>
+      <h2>{{ title }}</h2>
+
     </div>
 
     <div
@@ -30,30 +32,37 @@
         "
       >
 
+        <!-- KRUNA -->
+
         <div class="player-crown">
+
           <v-icon
             v-if="Number(player.placement) === 1"
             size="28"
           >
             mdi-crown
           </v-icon>
+
         </div>
 
-        <div class="player-avatar">
-          {{ initial(player.username) }}
-        </div>
+        <!-- IDENTITET IGRAČA -->
 
-        <div
-          class="player-name"
-          :title="player.username"
-        >
-          {{ player.username }}
-        </div>
+        <PlayerIdentity
+          :player="player"
+          variant="podium"
+        />
+
+        <!-- BODOVI -->
 
         <div class="player-score">
+
           {{ formatNumber(player.score) }}
-          <span>bod.</span>
+
+          <span>PTS</span>
+
         </div>
+
+        <!-- POSTOLJE -->
 
         <div class="podium-base">
 
@@ -72,21 +81,33 @@
       </article>
 
     </div>
+
   </section>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 
+import PlayerIdentity
+  from '@/components/players/PlayerIdentity.vue'
+
 const props = defineProps({
+
   players: {
     type: Array,
     default: () => [],
   },
+
+  title: {
+    type: String,
+    default: 'Najbolji danas',
+  },
+
 })
 
-// Klasično postolje koristimo samo kada
-// imamo zasebno prvo, drugo i treće mjesto.
+// =========================================
+// KLASIČNO POSTOLJE
+// =========================================
 
 const classicPodium = computed(() => {
 
@@ -95,36 +116,46 @@ const classicPodium = computed(() => {
   )
 
   return (
+
     places.length === 3 &&
+
     places[0] === 1 &&
+
     places[1] === 2 &&
+
     places[2] === 3
+
   )
+
 })
+
+// =========================================
+// REDOSLIJED IGRAČA
+// =========================================
 
 const orderedPlayers = computed(() => {
 
   if (classicPodium.value) {
+
     return [
       props.players[1],
       props.players[0],
       props.players[2],
     ]
+
   }
 
   return props.players
+
 })
 
-function initial(username) {
-  return Array.from(
-    username || '?'
-  )[0].toUpperCase()
-}
+const numberFormatter =
+  new Intl.NumberFormat('hr-HR')
 
 function formatNumber(value) {
-  return new Intl.NumberFormat(
-    'hr-HR'
-  ).format(value)
+
+  return numberFormatter.format(value)
+
 }
 </script>
 
@@ -147,11 +178,15 @@ function formatNumber(value) {
   letter-spacing: -0.5px;
 }
 
+/* POSTOLJE */
+
 .podium {
   display: flex;
   justify-content: center;
   align-items: flex-end;
+
   gap: 12px;
+
   max-width: 650px;
   margin: 0 auto;
 }
@@ -160,58 +195,29 @@ function formatNumber(value) {
   display: flex;
   flex-direction: column;
   align-items: center;
+
   flex: 1;
   max-width: 210px;
   min-width: 0;
+
   text-align: center;
 }
+
+/* KRUNA */
 
 .player-crown {
   height: 34px;
   color: #a16207;
 }
 
-.player-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 2px solid #181818;
-  background: #edeae0;
-  color: #181818;
-  font-size: 28px;
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-
-.place-1 .player-avatar {
-  width: 78px;
-  height: 78px;
-  font-size: 36px;
-  background: #facc15;
-}
-
-.place-2 .player-avatar {
-  background: #d8d8d8;
-}
-
-.place-3 .player-avatar {
-  background: #deb38a;
-}
-
-.player-name {
-  font-size: 17px;
-  font-weight: 700;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
+/* BODOVI */
 
 .player-score {
   font-size: 22px;
   font-weight: 700;
-  margin: 6px 0 14px;
+  font-variant-numeric: tabular-nums;
+
+  margin: 12px 0 14px;
 }
 
 .player-score span {
@@ -220,13 +226,17 @@ function formatNumber(value) {
   font-weight: 500;
 }
 
+/* BAZA POSTOLJA */
+
 .podium-base {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   width: 100%;
   height: 100px;
+
   background: #edeae0;
   border: 1px solid #181818;
   border-radius: 12px 12px 0 0;
@@ -244,6 +254,8 @@ function formatNumber(value) {
   margin-top: 4px;
 }
 
+/* MEDALJE */
+
 .place-1 .podium-base {
   background: #facc15;
 }
@@ -255,6 +267,8 @@ function formatNumber(value) {
 .place-3 .podium-base {
   background: #deb38a;
 }
+
+/* VISINE POSTOLJA */
 
 .podium-classic .place-1 .podium-base {
   height: 130px;
@@ -268,29 +282,25 @@ function formatNumber(value) {
   height: 80px;
 }
 
+/* MOBITELI */
+
 @media (max-width: 600px) {
+
   .podium {
     gap: 7px;
   }
 
-  .player-avatar {
-    width: 48px;
-    height: 48px;
-    font-size: 21px;
+  .podium-section {
+    margin: 28px 0;
   }
 
-  .place-1 .player-avatar {
-    width: 60px;
-    height: 60px;
-    font-size: 28px;
-  }
-
-  .player-name {
-    font-size: 12px;
+  .podium-heading h2 {
+    font-size: 20px;
   }
 
   .player-score {
     font-size: 18px;
+    margin-top: 10px;
   }
 
   .player-score span {
@@ -312,5 +322,6 @@ function formatNumber(value) {
   .podium-classic .place-3 .podium-base {
     height: 70px;
   }
+
 }
 </style>

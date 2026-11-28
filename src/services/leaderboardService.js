@@ -1,4 +1,3 @@
-
 import { supabase } from '@/services/supabase'
 
 async function rpc(name, params = {}) {
@@ -13,16 +12,12 @@ async function rpc(name, params = {}) {
     params
   )
 
-  if (error) {
-    throw error
-  }
+  if (error) throw error
 
   return data
 }
 
-// =========================================
 // DANAŠNJI IZAZOV
-// =========================================
 
 export async function getTodayChallenge() {
   const data = await rpc(
@@ -32,16 +27,14 @@ export async function getTodayChallenge() {
   return data?.[0] || null
 }
 
-// =========================================
 // DNEVNA RANG-LISTA
-// =========================================
 
 export async function getDailyLeaderboard(
   limit = 50,
   offset = 0
 ) {
   const data = await rpc(
-    'get_daily_leaderboard',
+    'get_daily_leaderboard_with_levels',
     {
       p_limit: limit,
       p_offset: offset,
@@ -51,14 +44,29 @@ export async function getDailyLeaderboard(
   return data || []
 }
 
-// =========================================
-// VLASTITI PLASMAN
-// =========================================
+// VLASTITI DNEVNI PLASMAN
 
 export async function getMyDailyPlacement() {
   const data = await rpc(
-    'get_my_daily_placement'
+    'get_my_daily_placement_with_level'
   )
 
-  return data?.[0] || null
+  return data || null
+}
+
+// TJEDNA RANG-LISTA
+
+export async function getWeeklyLeaderboard(
+  limit = 50,
+  offset = 0
+) {
+  const data = await rpc(
+    'get_weekly_leaderboard',
+    {
+      p_limit: limit,
+      p_offset: offset,
+    }
+  )
+
+  return data || null
 }

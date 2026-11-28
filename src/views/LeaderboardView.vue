@@ -28,27 +28,53 @@
 
     <!-- NAVIGACIJA LIGE -->
 
-    <div class="league-tabs">
+    <!-- NAVIGACIJA LIGA -->
 
-      <v-btn
-        color="#181818"
-        variant="flat"
-        class="active-tab"
-        prepend-icon="mdi-calendar-today"
-        aria-current="page"
-      >
-        Dnevna
-      </v-btn>
+<nav
+  class="league-tabs"
+  aria-label="Natjecateljske lige"
+>
 
-      <v-btn
-        variant="outlined"
-        disabled
-        prepend-icon="mdi-calendar-month-outline"
-      >
-        Mjesečna · Uskoro
-      </v-btn>
+  <v-btn
+    :to="{ name: 'leaderboard' }"
+    color="#181818"
+    variant="flat"
+    class="active-tab"
+    prepend-icon="mdi-calendar-today"
+    aria-current="page"
+  >
+    Dnevna
+  </v-btn>
 
-    </div>
+  <v-btn
+    :to="{ name: 'weekly-leaderboard' }"
+    variant="outlined"
+    prepend-icon="mdi-calendar-week"
+  >
+    Tjedna
+  </v-btn>
+
+  <v-btn
+    :to="{
+        name: 'weekly-history',
+        params: {
+        weekStart: '',
+        },
+    }"
+    variant="outlined"
+    prepend-icon="mdi-trophy-outline"
+    >
+    Povijest
+    </v-btn>
+  <v-btn
+    variant="outlined"
+    disabled
+    prepend-icon="mdi-calendar-month-outline"
+  >
+    Mjesečna · Uskoro
+  </v-btn>
+
+</nav>
 
     <!-- STATUS UŽIVO -->
 
@@ -371,6 +397,14 @@
             <div class="eyebrow">
               TVOJ DANAŠNJI PLASMAN
             </div>
+            <div class="personal-identity">
+
+            <PlayerIdentity
+                :player="leaderboardStore.myPlacement"
+                :show-avatar="false"
+            />
+
+            </div>
 
             <h2>
               {{ leaderboardStore.myPlacement.placement }}.
@@ -555,6 +589,9 @@ import LeaderboardPodium
 
 import LeaderboardTable
   from '@/components/leaderboard/LeaderboardTable.vue'
+
+import PlayerIdentity
+  from '@/components/players/PlayerIdentity.vue'
 
 const authStore = useAuthStore()
 
@@ -846,6 +883,18 @@ onBeforeUnmount(() => {
   border-radius: 8px;
 }
 
+.personal-identity {
+  margin: 10px 0 12px;
+}
+
+.personal-identity :deep(.identity-name) {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.personal-identity :deep(.level-badge) {
+  font-size: 10px;
+}
 .active-tab {
   color: #facc15 !important;
 }
