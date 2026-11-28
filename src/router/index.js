@@ -239,6 +239,44 @@ const routes = [
 
   },
 },
+{
+  path: '/postignuca',
+
+  name: 'achievements',
+
+  component: () =>
+    import('@/views/AchievementsView.vue'),
+
+  meta: {
+
+    title: 'Moja postignuća | ODOKATIVNO.',
+
+    description:
+      'Tvoja kolekcija postignuća, nagrada i priznanja u dnevnom kvizu ODOKATIVNO.',
+
+    robots: 'noindex, nofollow',
+
+  },
+},
+{
+  path: '/shop',
+  name: 'shop',
+
+  component: () =>
+    import('@/views/ShopView.vue'),
+
+  meta: {
+
+    title: 'Trgovina | ODOKATIVNO.',
+
+    description:
+      'Personaliziraj svoj profil avatarima, bannerima, okvirima i titulama.',
+
+    robots: 'noindex, nofollow',
+
+  },
+
+},
 
   {
   path: '/novcanik',

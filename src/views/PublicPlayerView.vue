@@ -307,60 +307,22 @@
 
           </section>
 
+          <PlayerAppearanceCard
+            v-if="player"
+            :username="player.username"
+            class="mb-5"
+            />
           <PlayerLeagueMedals
             :username="player.username"
             />
 
           <!-- POSTIGNUĆA -->
 
-          <section class="feature-card">
+          <!-- POSTIGNUĆA -->
 
-            <div class="feature-heading">
-
-              <div class="feature-icon">
-
-                <v-icon size="24">
-                  mdi-trophy-outline
-                </v-icon>
-
-              </div>
-
-              <div>
-
-                <h2>Postignuća.</h2>
-
-                <p>
-                  Posebne medalje i priznanja.
-                </p>
-
-              </div>
-
-            </div>
-
-            <div class="achievement-placeholder">
-
-              <div
-                v-for="icon in achievementIcons"
-                :key="icon"
-                class="locked-achievement"
-                aria-hidden="true"
-              >
-
-                <v-icon size="26">
-                  {{ icon }}
-                </v-icon>
-
-              </div>
-
-            </div>
-
-            <p class="feature-note">
-
-              Sustav postignuća stiže uskoro.
-
-            </p>
-
-          </section>
+            <PlayerAchievements
+            :username="player.username"
+            />
 
         </div>
 
@@ -394,6 +356,13 @@ import LevelBadge
 
 import PlayerLeagueMedals
   from '@/components/players/PlayerLeagueMedals.vue'
+
+import PlayerAchievements
+  from '@/components/players/PlayerAchievements.vue'
+
+  import PlayerAppearanceCard
+
+  from '@/components/players/PlayerAppearanceCard.vue'
 
 
 const route = useRoute()
@@ -520,20 +489,6 @@ const statisticItems = computed(() => {
 
 })
 
-// =========================================
-// BUDUĆA POSTIGNUĆA
-// =========================================
-
-const achievementIcons = [
-
-  'mdi-trophy-outline',
-  'mdi-medal-outline',
-  'mdi-fire',
-  'mdi-star-outline',
-  'mdi-target',
-  'mdi-crown-outline',
-
-]
 
 // =========================================
 // DOHVAT JAVNOG PROFILA

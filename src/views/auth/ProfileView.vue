@@ -320,11 +320,23 @@
 
           <!-- STATISTIKA I TJEDNI STREAK -->
 
-<PlayerStatistics compact />
-<PlayerLeagueMedals
-  v-if="profile"
-  :username="profile.username"
-/>
+        <PlayerStatistics compact />
+        <PlayerAppearanceCard
+        v-if="profile"
+        :username="profile.username"
+        own
+        class="mb-5"
+        />
+        <PlayerLeagueMedals
+        v-if="profile"
+        :username="profile.username"
+        />
+
+        <PlayerAchievements
+        v-if="profile"
+        :username="profile.username"
+        own-profile
+        />
 
 <!-- KOLEKCIJA -->
 
@@ -595,6 +607,13 @@ import AdminXPTools
 
 import PlayerLeagueMedals
   from '@/components/players/PlayerLeagueMedals.vue'
+
+  import PlayerAchievements
+  from '@/components/players/PlayerAchievements.vue'
+
+  import PlayerAppearanceCard
+
+  from '@/components/players/PlayerAppearanceCard.vue'
 
 const router = useRouter()
 

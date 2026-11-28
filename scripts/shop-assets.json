@@ -1,0 +1,38 @@
+[
+  {
+    "code": "avatar_side_eye_dog",
+    "itemType": "avatar",
+    "collection": "meme",
+    "file": "side-eye-dog.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Beagle_giving_the_side-eye.jpg",
+    "author": "Slyronit",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [0.5, 0.5]
+  },
+  {
+    "code": "avatar_chill_capybara",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "chill-capybara.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capybara_portrait.jpg",
+    "author": "lorentey",
+    "license": "CC-BY-2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "pixelArt": false,
+    "cropCenter": [0.5, 0.5]
+  },
+  {
+    "code": "avatar_sleepy_cat",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "sleepy-cat.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sleeping_white_and_orange_cat.jpg",
+    "author": "Jeromi Mikhael",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "pixelArt": false,
+    "cropCenter": [0.5, 0.5]
+  }
+]

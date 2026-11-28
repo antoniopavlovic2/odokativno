@@ -1,4 +1,3 @@
-
 <template>
   <v-overlay
     v-model="hoverOpen"
@@ -42,10 +41,22 @@
         <div
           v-if="showAvatar"
           class="identity-avatar"
+          :class="{
+            'identity-avatar--custom':
+              cosmeticAppearance?.avatar || cosmeticAppearance?.frame
+          }"
           aria-hidden="true"
         >
 
-          {{ initial }}
+          <PlayerAvatar
+            v-if="cosmeticAppearance?.avatar || cosmeticAppearance?.frame"
+            :username="username"
+            :avatar="cosmeticAppearance?.avatar"
+            :frame="cosmeticAppearance?.frame"
+            :size="avatarSize"
+          />
+
+          <span v-else>{{ initial }}</span>
 
         </div>
 
@@ -71,6 +82,11 @@
             </span>
 
           </div>
+
+          <PlayerCosmeticTitle
+            v-if="cosmeticAppearance?.title"
+            :title="cosmeticAppearance.title"
+          />
 
           <!-- LEVEL -->
 
@@ -129,6 +145,10 @@ import LevelBadge
 import PlayerHoverCard
   from './PlayerHoverCard.vue'
 
+import PlayerAvatar from './PlayerAvatar.vue'
+import PlayerCosmeticTitle from './PlayerCosmeticTitle.vue'
+import { injectPlayerAppearances } from '@/composables/usePlayerAppearances'
+
 // =========================================
 // PROPS
 // =========================================
@@ -163,6 +183,21 @@ const props = defineProps({
     default: true,
   },
 
+})
+
+// =========================================
+// KOZMETIČKI PREDMETI
+// =========================================
+
+const appearanceBatch = injectPlayerAppearances()
+
+const cosmeticAppearance = computed(() =>
+  appearanceBatch.appearanceFor(props.player?.username)
+)
+
+const avatarSize = computed(() => {
+  if (props.variant !== 'podium') return 40
+  return Number(props.player.placement) === 1 ? 78 : 64
 })
 
 // =========================================
@@ -525,6 +560,20 @@ onBeforeUnmount(() => {
 .identity-podium.identity-place-3
 .identity-avatar {
   background: #deb38a;
+}
+
+/* =========================================
+   PERSONALIZIRANI AVATAR
+========================================= */
+
+.player-identity .identity-avatar.identity-avatar--custom {
+  background: transparent;
+  border: 0;
+}
+
+.identity-avatar--custom :deep(.player-avatar) {
+  width: 100%;
+  height: 100%;
 }
 
 /* =========================================

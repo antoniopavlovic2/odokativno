@@ -1,4 +1,3 @@
-
 <template>
   <div class="table-card">
     <div class="table-scroll">
@@ -152,6 +151,9 @@
 import PlayerIdentity
   from '@/components/players/PlayerIdentity.vue'
 
+import { providePlayerAppearances }
+  from '@/composables/usePlayerAppearances'
+
 const props = defineProps({
 
   players: {
@@ -175,6 +177,9 @@ const props = defineProps({
   },
 
 })
+
+// Grupni dohvat izgleda svih igrača
+providePlayerAppearances(() => props.players || [])
 
 function isMe(player) {
   return (

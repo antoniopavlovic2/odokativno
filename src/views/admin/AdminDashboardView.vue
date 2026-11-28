@@ -114,6 +114,9 @@
 
       <AdminDeveloperTools />
       <AdminWeeklyRewardPreview />
+      <AdminAchievementPreview />
+      <AdminPurchasePreview class="mt-6" />
+      <AdminShopManager class="mt-6" />
 
       <!-- STATISTIKA -->
 
@@ -630,6 +633,15 @@ import AdminDeveloperTools
 
 import AdminWeeklyRewardPreview
   from '@/components/admin/AdminWeeklyRewardPreview.vue'
+
+  import AdminAchievementPreview
+  from '@/components/admin/AdminAchievementPreview.vue'
+
+import AdminPurchasePreview
+  from '@/components/admin/AdminPurchasePreview.vue'
+
+import AdminShopManager
+  from '@/components/admin/AdminShopManager.vue'
 
 const authStore = useAuthStore()
 const adminStore = useAdminStore()

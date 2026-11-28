@@ -1,9 +1,13 @@
-
 <template>
   <section
     class="hover-card"
     :aria-label="'Pregled igrača ' + username"
   >
+
+    <PlayerBanner
+      v-if="cosmeticAppearance?.banner"
+      :banner="cosmeticAppearance.banner"
+    />
 
     <!-- IDENTITET IGRAČA -->
 
@@ -13,9 +17,22 @@
 
         <div
           class="player-avatar"
+          :class="{
+            'player-avatar--custom':
+              cosmeticAppearance?.avatar ||
+              cosmeticAppearance?.frame
+          }"
           aria-hidden="true"
         >
-          {{ initial }}
+          <PlayerAvatar
+            v-if="cosmeticAppearance?.avatar || cosmeticAppearance?.frame"
+            :username="username"
+            :avatar="cosmeticAppearance?.avatar"
+            :frame="cosmeticAppearance?.frame"
+            :size="56"
+          />
+
+          <span v-else>{{ initial }}</span>
         </div>
 
         <div class="player-details">
@@ -36,6 +53,11 @@
           >
             {{ playerTitle }}
           </span>
+
+          <PlayerCosmeticTitle
+            v-if="cosmeticAppearance?.title"
+            :title="cosmeticAppearance.title"
+          />
 
         </div>
 
@@ -201,6 +223,11 @@
         Pogledaj profil
       </v-btn>
 
+      <PlayerHoverAchievements
+        v-if="player.username"
+        :username="player.username"
+        />
+
     </div>
 
   </section>
@@ -225,6 +252,15 @@ import {
   getPlayerTitle,
 } from '@/utils/playerTitle'
 
+import PlayerHoverAchievements
+  from '@/components/players/PlayerHoverAchievements.vue'
+
+import PlayerAvatar from './PlayerAvatar.vue'
+import PlayerBanner from './PlayerBanner.vue'
+import PlayerCosmeticTitle from './PlayerCosmeticTitle.vue'
+import { injectPlayerAppearances }
+  from '@/composables/usePlayerAppearances'
+
 // =========================================
 // PROPS I EMITS
 // =========================================
@@ -245,6 +281,12 @@ const emit = defineEmits([
 // =========================================
 // STANJE
 // =========================================
+
+const appearanceBatch = injectPlayerAppearances()
+
+const cosmeticAppearance = computed(() =>
+  appearanceBatch.appearanceFor(props.player?.username)
+)
 
 const profile = ref(null)
 
@@ -522,7 +564,7 @@ onBeforeUnmount(() => {
   gap: 14px;
 }
 
-.player-avatar {
+.player-header > .player-avatar {
   display: grid;
   place-items: center;
 
@@ -539,6 +581,13 @@ onBeforeUnmount(() => {
   font-weight: 700;
 
   flex-shrink: 0;
+}
+
+/* PERSONALIZIRANI AVATAR */
+
+.player-header > .player-avatar--custom {
+  background: transparent;
+  border: 0;
 }
 
 .player-details {

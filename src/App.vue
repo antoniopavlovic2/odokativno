@@ -22,7 +22,7 @@
       @leaderboard="leaderboard = true"
     />
 
-    <WeeklyRewardsHost />
+    <RewardNotificationsHost />
 
     <!-- Pravila igre -->
     <v-dialog v-model="rules" max-width="480">
@@ -122,8 +122,8 @@ import { ref } from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 
-import WeeklyRewardsHost
-  from '@/components/rewards/WeeklyRewardsHost.vue'
+import RewardNotificationsHost
+  from '@/components/rewards/RewardNotificationsHost.vue'
 
 const rules = ref(false)
 const statistics = ref(false)

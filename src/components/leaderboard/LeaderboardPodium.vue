@@ -1,4 +1,3 @@
-
 <template>
   <section
     v-if="players.length"
@@ -91,6 +90,9 @@ import { computed } from 'vue'
 import PlayerIdentity
   from '@/components/players/PlayerIdentity.vue'
 
+import { providePlayerAppearances }
+  from '@/composables/usePlayerAppearances'
+
 const props = defineProps({
 
   players: {
@@ -104,6 +106,9 @@ const props = defineProps({
   },
 
 })
+
+// Grupni dohvat izgleda igrača na podiju
+providePlayerAppearances(() => props.players || [])
 
 // =========================================
 // KLASIČNO POSTOLJE

@@ -46,6 +46,27 @@
           Statistika
         </v-btn>
 
+        <v-btn
+        :to="{ name: 'shop' }"
+        variant="text"
+        active-class="nav-active"
+      >
+        <v-icon start size="20">
+          mdi-storefront-outline
+        </v-icon>
+
+        Trgovina
+      </v-btn>
+
+        <v-btn
+        v-if="isPermanentUser"
+        :to="{ name: 'achievements' }"
+        variant="text"
+        active-class="nav-active"
+      >
+        Postignuća
+      </v-btn>
+
         <!-- NOVČANIK -->
 
         <WalletBalance />
@@ -93,10 +114,17 @@
             to="/profil"
             color="primary"
             elevation="0"
-            prepend-icon="mdi-account-circle-outline"
             class="auth-button font-weight-bold"
+            
           >
-            Moj profil
+            <PlayerAvatar
+            :username="authStore.username || ''"
+            :avatar="equipmentStore.avatar"
+            :frame="equipmentStore.frame"
+            :size="28"
+            class="mr-2"
+          />
+          Moj profil
           </v-btn>
 
           <!-- NEPRIJAVLJENI KORISNIK -->
@@ -149,14 +177,27 @@
         <!-- KORISNIČKI RAČUN -->
 
         <v-btn
-          v-if="authStore.initialized"
-          :to="accountRoute"
-          :icon="accountIcon"
-          :aria-label="accountLabel"
-          :title="accountLabel"
-          variant="text"
-          class="mobile-icon-button"
-        />
+  v-if="authStore.initialized"
+  :to="accountRoute"
+  :aria-label="accountLabel"
+  variant="text"
+  icon
+>
+
+  <PlayerAvatar
+    v-if="equipmentStore.canLoad"
+    :username="authStore.username || ''"
+    :avatar="equipmentStore.avatar"
+    :frame="equipmentStore.frame"
+    :size="32"
+  />
+
+  <v-icon
+    v-else
+    :icon="accountIcon"
+  />
+
+</v-btn>
 
         <!-- HAMBURGER IZBORNIK -->
 
@@ -255,6 +296,20 @@
           @click="menu = false"
         />
 
+        <v-list-item
+          :to="{ name: 'shop' }"
+          prepend-icon="mdi-storefront-outline"
+          title="Trgovina"
+        />
+
+        <v-list-item
+          v-if="isPermanentUser"
+          :to="{ name: 'achievements' }"
+          prepend-icon="mdi-medal-outline"
+          title="Postignuća"
+        />
+
+     
         <!-- MOJ PROFIL -->
 
         <v-list-item
@@ -320,11 +375,12 @@
       <template v-else-if="isPermanentUser">
 
         <div class="drawer-account mb-4">
-
-          <v-icon
-            icon="mdi-account-circle-outline"
-            size="30"
-          />
+        <PlayerAvatar
+          :username="authStore.username || ''"
+          :avatar="equipmentStore.avatar"
+          :frame="equipmentStore.frame"
+          :size="42"
+        />
 
           <div class="account-details">
 
@@ -418,6 +474,14 @@ import AdminAccessButton
 import WalletBalance
   from '@/components/wallet/WalletBalance.vue'
 
+  import PlayerAvatar
+
+  from '@/components/players/PlayerAvatar.vue'
+
+import { useEquipmentStore }
+
+  from '@/stores/equipmentStore'
+
 // =========================================
 // STOREOVI
 // =========================================
@@ -425,6 +489,7 @@ import WalletBalance
 const settingsStore = useSettingsStore()
 const authStore = useAuthStore()
 const adminStore = useAdminStore()
+const equipmentStore = useEquipmentStore()
 
 const route = useRoute()
 
