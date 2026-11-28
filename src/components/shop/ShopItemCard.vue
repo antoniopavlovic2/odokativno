@@ -9,7 +9,7 @@
     }"
   >
 
-    <!-- RARITY -->
+<!-- RARITY -->
 
     <div class="item-top">
 
@@ -36,15 +36,23 @@
     </div>
 
 
-    <!-- PREVIEW -->
+<!-- PREVIEW -->
 
     <div
       class="item-preview"
       :class="`preview--${item.itemType}`"
     >
 
+      <PlayerAvatar
+        v-if="item.itemType === 'frame'"
+        username="OD"
+        :avatar="equipmentStore.avatar"
+        :frame="item"
+        :size="84"
+      />
+
       <img
-        v-if="imageUrl && !imageFailed"
+        v-else-if="item.itemType !== 'title' && imageUrl && !imageFailed"
         :src="imageUrl"
         :alt="item.name"
         class="item-image"
@@ -64,7 +72,7 @@
         v-else-if="item.itemType === 'title'"
         class="title-preview"
       >
-        {{ item.name }}
+        <PlayerCosmeticTitle :title="item" />
       </div>
 
       <v-icon
@@ -77,7 +85,7 @@
     </div>
 
 
-    <!-- DETAILS -->
+<!-- DETAILS -->
 
     <div class="item-details">
 
@@ -102,7 +110,7 @@
     </div>
 
 
-    <!-- PHOTO CREDITS -->
+<!-- PHOTO CREDITS -->
 
     <details
       v-if="item.imageCredit || item.imageLicense"
@@ -146,11 +154,11 @@
     </details>
 
 
-    <!-- ACTION -->
+<!-- ACTION -->
 
     <div class="item-action">
 
-  <!-- EQUIPPED -->
+<!-- EQUIPPED -->
 
   <template v-if="inventory && equipped">
 
@@ -183,7 +191,7 @@
   </template>
 
 
-  <!-- EQUIP OWNED ITEM -->
+<!-- EQUIP OWNED ITEM -->
 
   <v-btn
     v-else-if="inventory"
@@ -203,7 +211,7 @@
   </v-btn>
 
 
-  <!-- OWNED IN SHOP -->
+<!-- OWNED IN SHOP -->
 
   <v-btn
     v-else-if="item.owned"
@@ -222,7 +230,7 @@
   </v-btn>
 
 
-  <!-- PURCHASE -->
+<!-- PURCHASE -->
 
   <v-btn
     v-else
@@ -262,6 +270,15 @@ import {
   getCollectionLabel,
 
 } from '@/utils/shopConfig'
+
+import { useEquipmentStore }
+  from '@/stores/equipmentStore'
+
+import PlayerAvatar
+  from '@/components/players/PlayerAvatar.vue'
+
+import PlayerCosmeticTitle
+  from '@/components/players/PlayerCosmeticTitle.vue'
 
 
 const props = defineProps({
@@ -307,6 +324,9 @@ defineEmits([
   'unequip',
 
 ])
+
+
+const equipmentStore = useEquipmentStore()
 
 
 const imageFailed = ref(false)
@@ -366,7 +386,7 @@ const sourceUrl = computed(() => {
 
   try {
 
-    const url = new URL(
+const url = new URL(
       props.item.imageSourceUrl
     )
 
@@ -385,7 +405,7 @@ const sourceUrl = computed(() => {
 
 const licenseUrl = computed(() => {
 
-  const urls = {
+const urls = {
 
     'CC-BY-SA-4.0':
       'https://creativecommons.org/licenses/by-sa/4.0/',
@@ -519,6 +539,11 @@ const licenseUrl = computed(() => {
 }
 
 
+.preview--frame {
+  background: #181818;
+}
+
+
 .item-image {
   display: block;
   width: 100%;
@@ -545,6 +570,9 @@ const licenseUrl = computed(() => {
 
 
 .title-preview {
+  min-width: 0;
+  max-width: 100%;
+
   font-size: 20px;
   font-weight: 700;
   text-align: center;

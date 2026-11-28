@@ -2,10 +2,7 @@
   <span
     v-if="title"
     class="cosmetic-title"
-    :style="{
-      '--title-accent':
-        rarity.color || '#CA8A04'
-    }"
+    :style="titleStyle"
     :title="rarity.label || title.rarity"
   >
 
@@ -22,6 +19,10 @@ import { computed } from 'vue'
 import { getShopRarity }
 
   from '@/utils/shopConfig'
+
+import { getTitleDesign }
+
+  from '@/utils/cosmeticStyles'
 
 
 const props = defineProps({
@@ -40,6 +41,18 @@ const props = defineProps({
 const rarity = computed(() =>
 
   getShopRarity(props.title?.rarity) || {}
+
+)
+
+
+const titleStyle = computed(() =>
+
+  getTitleDesign(props.title) || {
+
+    '--title-accent':
+      rarity.value.color || '#CA8A04',
+
+  }
 
 )
 
@@ -63,6 +76,9 @@ const rarity = computed(() =>
   letter-spacing: 0.6px;
 
   overflow-wrap: anywhere;
+
+  border-radius: 4px;
+  line-height: 1.5;
 }
 
 </style>

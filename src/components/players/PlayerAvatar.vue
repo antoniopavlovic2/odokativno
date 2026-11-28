@@ -49,6 +49,10 @@ import { getShopRarity }
 
   from '@/utils/shopConfig'
 
+import { getFrameDesign }
+
+  from '@/utils/cosmeticStyles'
+
 
 const props = defineProps({
 
@@ -117,15 +121,34 @@ const initials = computed(() =>
 )
 
 
-const frameClass = computed(() =>
+// =========================================
+// COSMETIC FRAME DESIGN
+// =========================================
 
-  props.frame
+const frameDesign = computed(() =>
 
-    ? `frame--${props.frame.styleKey}`
-
-    : 'frame--default'
+  getFrameDesign(props.frame)
 
 )
+
+
+const frameClass = computed(() => {
+
+  if (!props.frame) {
+
+    return 'frame--default'
+
+  }
+
+  return [
+
+    `frame--${props.frame.styleKey}`,
+
+    `cosmetic-frame--${frameDesign.value?.motion || 'none'}`,
+
+  ]
+
+})
 
 
 const avatarStyle = computed(() => {
@@ -138,6 +161,14 @@ const avatarStyle = computed(() => {
 
 
   return {
+
+    ...(frameDesign.value ? {
+
+      background: frameDesign.value.background,
+
+      boxShadow: frameDesign.value.boxShadow,
+
+    } : {}),
 
     '--avatar-size': `${props.size}px`,
 
@@ -200,6 +231,9 @@ const avatarStyle = computed(() => {
 
   font-size: var(--initial-size);
   font-weight: 700;
+
+  position: relative;
+  z-index: 1;
 }
 
 
@@ -266,6 +300,105 @@ const avatarStyle = computed(() => {
 
   box-shadow:
     0 0 12px #a855f780;
+}
+
+
+/* =========================================
+   COSMETIC FRAME ANIMATIONS
+   ========================================= */
+
+@media (hover: hover) and (pointer: fine)
+  and (prefers-reduced-motion: no-preference) {
+
+  .cosmetic-frame--spin:hover::before,
+  .cosmetic-frame--pulse:hover::before,
+  .cosmetic-frame--glitch:hover::before {
+    content: '';
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+    background: inherit;
+
+    pointer-events: none;
+  }
+
+
+  .cosmetic-frame--spin:hover::before {
+    animation: cosmetic-spin 5s linear infinite;
+  }
+
+
+  .cosmetic-frame--pulse:hover::before {
+    box-shadow:
+      0 0 14px var(--frame-color);
+
+    animation:
+      cosmetic-pulse 2s ease-in-out infinite;
+  }
+
+
+  .cosmetic-frame--glitch:hover::before {
+    animation:
+      cosmetic-glitch 2s ease-in-out infinite;
+  }
+
+}
+
+
+/* =========================================
+   ROTATING FRAME
+   ========================================= */
+
+@keyframes cosmetic-spin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+/* =========================================
+   PULSATING FRAME
+   ========================================= */
+
+@keyframes cosmetic-pulse {
+
+  0%, 100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+}
+
+
+/* =========================================
+   GLITCH FRAME
+   ========================================= */
+
+@keyframes cosmetic-glitch {
+
+  0%, 80%, 100% {
+    transform: translateX(0);
+  }
+
+  85% {
+    transform: translateX(2px);
+  }
+
+  92% {
+    transform: translateX(-2px);
+  }
+
 }
 
 </style>

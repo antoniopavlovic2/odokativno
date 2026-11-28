@@ -117,6 +117,7 @@
       <AdminAchievementPreview />
       <AdminPurchasePreview class="mt-6" />
       <AdminShopManager class="mt-6" />
+      <AdminCosmeticPreview class="mt-6" />
 
       <!-- STATISTIKA -->
 
@@ -642,6 +643,8 @@ import AdminPurchasePreview
 
 import AdminShopManager
   from '@/components/admin/AdminShopManager.vue'
+
+import AdminCosmeticPreview from '@/components/admin/AdminCosmeticPreview.vue'
 
 const authStore = useAuthStore()
 const adminStore = useAdminStore()

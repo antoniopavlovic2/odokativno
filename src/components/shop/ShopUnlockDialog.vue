@@ -16,7 +16,7 @@
       }"
     >
 
-      <!-- CLOSE -->
+<!-- CLOSE -->
 
       <v-btn
         icon="mdi-close"
@@ -28,7 +28,7 @@
       />
 
 
-      <!-- ADMIN PREVIEW -->
+<!-- ADMIN PREVIEW -->
 
       <div
         v-if="preview"
@@ -38,7 +38,7 @@
       </div>
 
 
-      <!-- HEADER -->
+<!-- HEADER -->
 
       <div class="unlock-eyebrow">
         NOVI PREDMET
@@ -49,7 +49,7 @@
       </h2>
 
 
-      <!-- ANIMATION STAGE -->
+<!-- ANIMATION STAGE -->
 
       <div class="unlock-stage">
 
@@ -72,7 +72,7 @@
         />
 
 
-        <!-- PARTICLES -->
+<!-- PARTICLES -->
 
         <span
           v-for="particle in particles"
@@ -82,12 +82,26 @@
         />
 
 
-        <!-- ITEM -->
+<!-- ITEM -->
 
-        <div class="revealed-item">
+        <div
+          class="revealed-item"
+          :class="{
+            'revealed-item--frame': reward.itemType === 'frame',
+            'revealed-item--title': reward.itemType === 'title'
+          }"
+        >
+
+          <PlayerAvatar
+            v-if="reward.itemType === 'frame'"
+            username="OD"
+            :avatar="equipmentStore.avatar"
+            :frame="cosmeticReward"
+            :size="112"
+          />
 
           <img
-            v-if="imageUrl && !imageFailed"
+            v-else-if="reward.itemType !== 'title' && imageUrl && !imageFailed"
             :src="imageUrl"
             :alt="reward.name"
             class="revealed-image"
@@ -98,12 +112,12 @@
             @error="imageFailed = true"
           >
 
-          <span
+          <div
             v-else-if="reward.itemType === 'title'"
             class="revealed-title"
           >
-            {{ reward.name }}
-          </span>
+            <PlayerCosmeticTitle :title="cosmeticReward" />
+          </div>
 
           <v-icon
             v-else
@@ -116,7 +130,7 @@
       </div>
 
 
-      <!-- ITEM DETAILS -->
+<!-- ITEM DETAILS -->
 
       <div class="reveal-details">
 
@@ -145,7 +159,7 @@
       </div>
 
 
-      <!-- COIN BREAKDOWN -->
+<!-- COIN BREAKDOWN -->
 
       <div class="unlock-summary">
 
@@ -172,7 +186,7 @@
       </div>
 
 
-      <!-- CREDITS -->
+<!-- CREDITS -->
 
       <div
         v-if="reward.imageCredit"
@@ -192,7 +206,7 @@
       </div>
 
 
-      <!-- ACTIONS -->
+<!-- ACTIONS -->
 
       <v-btn
         block
@@ -243,6 +257,15 @@ import { getShopRarity }
 import { getShopAnimation }
   from '@/utils/shopAnimationConfig'
 
+import { useEquipmentStore }
+  from '@/stores/equipmentStore'
+
+import PlayerAvatar
+  from '@/components/players/PlayerAvatar.vue'
+
+import PlayerCosmeticTitle
+  from '@/components/players/PlayerCosmeticTitle.vue'
+
 
 const props = defineProps({
 
@@ -274,6 +297,22 @@ const emit = defineEmits([
 
 const settingsStore = useSettingsStore()
 
+const equipmentStore = useEquipmentStore()
+
+
+// PURCHASE RESPONSE USES itemCode INSTEAD OF code
+
+const cosmeticReward = computed(() => {
+
+  if (!props.reward) return null
+
+  return {
+    ...props.reward,
+    code: props.reward.code || props.reward.itemCode,
+  }
+
+})
+
 const animationKey = ref(0)
 const imageFailed = ref(false)
 
@@ -301,7 +340,7 @@ const imageUrl = computed(() =>
 
 const rewardIcon = computed(() => {
 
-  const icons = {
+const icons = {
 
     avatar: 'mdi-account-circle-outline',
     banner: 'mdi-image-outline',
@@ -323,7 +362,7 @@ const sourceUrl = computed(() => {
 
   try {
 
-    const url = new URL(
+const url = new URL(
       props.reward?.imageSourceUrl
     )
 
@@ -350,12 +389,12 @@ const particles = computed(() => {
 
   }, (_, index) => {
 
-    const angle = index * 2.399963
+const angle = index * 2.399963
 
-    const distance = 70 + (index % 5) * 17
+const distance = 70 + (index % 5) * 17
 
-    const x = Math.cos(angle) * distance
-    const y = Math.sin(angle) * distance
+const x = Math.cos(angle) * distance
+const y = Math.sin(angle) * distance
 
     return {
 
@@ -412,7 +451,7 @@ watch(
 
   () => props.modelValue,
 
-  async (opened) => {
+async (opened) => {
 
     if (!opened || !props.reward) return
 
@@ -959,6 +998,37 @@ watch(
     display: none;
   }
 
+}
+
+/* COSMETIC REVEAL PREVIEWS */
+
+.revealed-item--frame {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.revealed-item--title {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  min-height: 68px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.revealed-item--title .revealed-title {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.revealed-item--title :deep(.cosmetic-title) {
+  font-size: 17px;
+  padding: 8px 12px;
 }
 
 </style>

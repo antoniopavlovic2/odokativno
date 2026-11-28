@@ -31,8 +31,33 @@
 
       <div class="purchase-preview">
 
+        <div
+          v-if="item.itemType === 'frame'"
+          class="cosmetic-frame-preview"
+        >
+
+          <PlayerAvatar
+            username="OD"
+            :avatar="equipmentStore.avatar"
+            :frame="item"
+            :size="112"
+          />
+
+        </div>
+
+        <div
+          v-else-if="item.itemType === 'title'"
+          class="cosmetic-title-preview"
+        >
+
+          <PlayerCosmeticTitle
+            :title="item"
+          />
+
+        </div>
+
         <img
-          v-if="imageUrl && !imageFailed"
+          v-else-if="imageUrl && !imageFailed"
           :src="imageUrl"
           :alt="item.name"
           :class="{
@@ -200,6 +225,15 @@ import {
   getShopRarity,
 } from '@/utils/shopConfig'
 
+import { useEquipmentStore }
+  from '@/stores/equipmentStore'
+
+import PlayerAvatar
+  from '@/components/players/PlayerAvatar.vue'
+
+import PlayerCosmeticTitle
+  from '@/components/players/PlayerCosmeticTitle.vue'
+
 
 const props = defineProps({
 
@@ -241,6 +275,9 @@ const emit = defineEmits([
   'confirm',
 
 ])
+
+
+const equipmentStore = useEquipmentStore()
 
 
 const imageFailed = ref(false)
@@ -442,6 +479,56 @@ function closeDialog(value) {
 .cancel-button {
   color: #71717a;
   letter-spacing: 0;
+}
+
+
+/* =========================================
+   COSMETIC FRAME PREVIEW
+   ========================================= */
+
+.cosmetic-frame-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 156px;
+
+  padding: 22px;
+
+  background: #181818;
+
+  border-radius: 14px;
+
+  overflow: hidden;
+}
+
+
+/* =========================================
+   COSMETIC TITLE PREVIEW
+   ========================================= */
+
+.cosmetic-title-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 100px;
+
+  padding: 20px;
+
+  background: #181818;
+
+  border-radius: 14px;
+
+  text-align: center;
+}
+
+
+.cosmetic-title-preview :deep(.cosmetic-title) {
+  font-size: 16px;
+  padding: 8px 12px;
 }
 
 </style>
