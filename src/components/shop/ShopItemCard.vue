@@ -54,6 +54,7 @@
       <PlayerBanner
         v-else-if="item.itemType === 'banner'"
         :banner="item"
+        playback="hover"
         class="banner-preview"
       />
 

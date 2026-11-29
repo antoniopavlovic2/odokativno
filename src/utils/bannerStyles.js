@@ -40,3 +40,30 @@ export function getSolidBannerColor(banner) {
   return SOLID_BANNER_COLORS[styleKey]
 
 }
+
+
+export const CSS_ANIMATED_BANNER_STYLES = Object.freeze([
+  'animated_aurora_flow',
+  'animated_soft_waves',
+  'animated_neon_flow',
+  'animated_pastel_shift',
+  'animated_silk',
+  'animated_rain',
+  'animated_floating_lights',
+  'animated_gradient',
+])
+
+
+export function getAnimatedBannerStyle(banner) {
+
+  if (banner?.collectionKey !== 'animated') {
+
+    return null
+
+  }
+
+  return CSS_ANIMATED_BANNER_STYLES.includes(banner.styleKey)
+    ? banner.styleKey
+    : null
+
+}

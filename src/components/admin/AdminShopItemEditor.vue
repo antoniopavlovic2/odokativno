@@ -27,7 +27,7 @@
       <div class="item-identity">
 
         <PlayerBanner
-          v-if="isSolidBanner && solidColor"
+          v-if="(isSolidBanner && solidColor) || animatedStyle"
           :banner="draft"
           class="solid-banner-preview"
         />
@@ -282,6 +282,17 @@
           </v-alert>
 
           <v-alert
+            v-else-if="animatedStyle"
+            type="info"
+            variant="tonal"
+            density="compact"
+            class="mb-4"
+          >
+            Animirani CSS banner koristi lokalni vizualni stil.
+            Slika, R2 putanja i licenca nisu potrebne.
+          </v-alert>
+
+          <v-alert
             v-else
             type="info"
             variant="tonal"
@@ -351,7 +362,7 @@ import {
   getShopRarity,
 } from '@/utils/shopConfig'
 
-import { getSolidBannerColor }
+import { getSolidBannerColor, getAnimatedBannerStyle }
   from '@/utils/bannerStyles'
 
 import PlayerBanner
@@ -451,9 +462,19 @@ const solidColor = computed(() =>
 )
 
 
+const animatedStyle = computed(() =>
+
+  draft.value?.itemType === 'banner'
+    ? getAnimatedBannerStyle(draft.value)
+    : null
+
+)
+
+
 const usesImage = computed(() =>
 
   !isSolidBanner.value &&
+  !animatedStyle.value &&
 
   ['avatar', 'banner'].includes(
     draft.value?.itemType
@@ -501,7 +522,7 @@ const item = draft.value
 
   }
 
-  if (isSolidBanner.value && (
+  if ((isSolidBanner.value || animatedStyle.value) && (
 
     item.imagePath?.trim() ||
     item.imageSourceUrl?.trim() ||
@@ -510,7 +531,7 @@ const item = draft.value
 
   )) {
 
-    return 'Jednobojni banner ne smije imati podatke o slici.'
+    return 'CSS banner ne smije imati podatke o slici.'
 
   }
 
