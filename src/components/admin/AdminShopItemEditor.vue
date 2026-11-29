@@ -22,12 +22,18 @@
         />
       </div>
 
-      <!-- ITEM IDENTITY -->
+<!-- ITEM IDENTITY -->
 
       <div class="item-identity">
 
+        <PlayerBanner
+          v-if="isSolidBanner && solidColor"
+          :banner="draft"
+          class="solid-banner-preview"
+        />
+
         <img
-          v-if="imageUrl && imageState !== 'error'"
+          v-else-if="imageUrl && imageState !== 'error'"
           :key="imageUrl"
           :src="imageUrl"
           :alt="draft.name"
@@ -59,7 +65,7 @@
 
       </div>
 
-      <!-- EDIT FORM -->
+<!-- EDIT FORM -->
 
       <form @submit.prevent="submit">
 
@@ -104,7 +110,7 @@
             </small>
           </label>
 
-          <!-- STATUS -->
+<!-- STATUS -->
 
           <div class="form-section">
 
@@ -140,7 +146,7 @@
 
           </div>
 
-          <!-- IMAGE METADATA -->
+<!-- IMAGE METADATA -->
 
           <div
             v-if="usesImage"
@@ -265,6 +271,17 @@
           </div>
 
           <v-alert
+            v-else-if="isSolidBanner"
+            type="info"
+            variant="tonal"
+            density="compact"
+            class="mb-4"
+          >
+            Jednobojni banner koristi CSS boju.
+            Slika, R2 putanja i licenca nisu potrebne.
+          </v-alert>
+
+          <v-alert
             v-else
             type="info"
             variant="tonal"
@@ -278,7 +295,7 @@
 
         </fieldset>
 
-        <!-- ERRORS -->
+<!-- ERRORS -->
 
         <v-alert
           v-if="errorMessage"
@@ -297,7 +314,7 @@
           {{ validationMessage }}
         </p>
 
-        <!-- ACTIONS -->
+<!-- ACTIONS -->
 
         <v-btn
           type="submit"
@@ -333,6 +350,12 @@ import {
   SHOP_ITEM_TYPES,
   getShopRarity,
 } from '@/utils/shopConfig'
+
+import { getSolidBannerColor }
+  from '@/utils/bannerStyles'
+
+import PlayerBanner
+  from '@/components/players/PlayerBanner.vue'
 
 
 const props = defineProps({
@@ -411,7 +434,26 @@ const typeIcon = computed(() =>
 )
 
 
+const isSolidBanner = computed(() =>
+
+  draft.value?.itemType === 'banner' &&
+  draft.value?.collectionKey === 'solid_colors'
+
+)
+
+
+const solidColor = computed(() =>
+
+  isSolidBanner.value
+    ? getSolidBannerColor(draft.value)
+    : null
+
+)
+
+
 const usesImage = computed(() =>
+
+  !isSolidBanner.value &&
 
   ['avatar', 'banner'].includes(
     draft.value?.itemType
@@ -429,7 +471,7 @@ const imageUrl = computed(() =>
 
 const validationMessage = computed(() => {
 
-  const item = draft.value
+const item = draft.value
 
   if (!item) return 'Odaberi predmet.'
 
@@ -450,6 +492,25 @@ const validationMessage = computed(() => {
   ) {
 
     return 'Cijena nije unutar dopuštenog raspona.'
+
+  }
+
+  if (isSolidBanner.value && !solidColor.value) {
+
+    return 'Stil jednobojnog bannera nije podržan.'
+
+  }
+
+  if (isSolidBanner.value && (
+
+    item.imagePath?.trim() ||
+    item.imageSourceUrl?.trim() ||
+    item.imageCredit?.trim() ||
+    item.imageLicense?.trim()
+
+  )) {
+
+    return 'Jednobojni banner ne smije imati podatke o slici.'
 
   }
 
@@ -694,6 +755,15 @@ function submit() {
   border-radius: 12px;
   margin-bottom: 20px;
 }
+
+.solid-banner-preview {
+  width: 120px;
+  min-height: 0;
+  flex-shrink: 0;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+}
+
 
 .preview-image,
 .preview-placeholder {

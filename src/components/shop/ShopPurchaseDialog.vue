@@ -56,6 +56,12 @@
 
         </div>
 
+        <PlayerBanner
+          v-else-if="item.itemType === 'banner'"
+          :banner="item"
+          class="cosmetic-banner-preview"
+        />
+
         <img
           v-else-if="imageUrl && !imageFailed"
           :src="imageUrl"
@@ -233,6 +239,9 @@ import PlayerAvatar
 
 import PlayerCosmeticTitle
   from '@/components/players/PlayerCosmeticTitle.vue'
+
+import PlayerBanner
+  from '@/components/players/PlayerBanner.vue'
 
 
 const props = defineProps({
@@ -529,6 +538,20 @@ function closeDialog(value) {
 .cosmetic-title-preview :deep(.cosmetic-title) {
   font-size: 16px;
   padding: 8px 12px;
+}
+
+
+/* =========================================
+   COSMETIC BANNER PREVIEW
+   ========================================= */
+
+.cosmetic-banner-preview {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 1;
+  border: 1px solid #d4d4d4;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 </style>

@@ -1,8 +1,16 @@
 <template>
   <div class="player-banner">
 
+    <div
+      v-if="solidColor"
+      class="solid-banner"
+      :style="{ backgroundColor: solidColor }"
+      role="img"
+      :aria-label="banner.name"
+    ></div>
+
     <img
-      v-if="imageUrl && !imageFailed"
+      v-else-if="imageUrl && !imageFailed"
       :src="imageUrl"
       :alt="banner.name"
       :class="{
@@ -32,6 +40,10 @@ import { getAssetUrl }
 
   from '@/services/assetService'
 
+import { getSolidBannerColor }
+
+  from '@/utils/bannerStyles'
+
 
 const props = defineProps({
 
@@ -47,6 +59,13 @@ const props = defineProps({
 
 
 const imageFailed = ref(false)
+
+
+const solidColor = computed(() =>
+
+  getSolidBannerColor(props.banner)
+
+)
 
 
 const imageUrl = computed(() =>
@@ -77,6 +96,12 @@ watch(imageUrl, () => {
 
   background: #181818;
   overflow: hidden;
+}
+
+
+.solid-banner {
+  position: absolute;
+  inset: 0;
 }
 
 

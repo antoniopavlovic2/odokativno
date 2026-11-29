@@ -63,13 +63,13 @@ export const SHOP_COLLECTIONS = {
 
   },
 
-  banner: {
+    banner: {
 
-    meme: 'Meme Collection',
+    solid_colors: 'Solid Colors',
 
     pixel_art: 'Pixel Art',
 
-    atmosphere: 'Atmosphere',
+    animated: 'Animated',
 
   },
 

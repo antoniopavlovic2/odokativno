@@ -1,0 +1,242 @@
+[
+  {
+    "code": "avatar_froggo",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "froggo.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frog_Close-Up_-_Flickr_-_treegrow.jpg",
+    "author": "Katja Schulz from Washington, D. C., USA",
+    "license": "CC-BY-2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_pigeon",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "pigeon.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Curious_Pigeon.jpg",
+    "author": "Martin Vorel",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_trash_panda",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "trash-panda.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Procyon_lotor%2C_L._%28Raccoon%29.jpg",
+    "author": "Bramans",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_confused_owl",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "confused-owl.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Head_of_a_Eurasian_eagle_owl.jpg",
+    "author": "Stephencdickson",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_angry_manul",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "angry-manul.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zelenogorsk_the_Pallas%27s_Cat.jpg",
+    "author": "RomanPaulov",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_axolotl",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "axolotl.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ambystoma_mexicanum_4.jpg",
+    "author": "Tiia Monto",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_red_panda",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "red-panda.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Face_of_a_red_panda_%288087935024%29.jpg",
+    "author": "flowcomm",
+    "license": "CC-BY-2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_void_cat",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "void-cat.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BAPhoto-Portrait.jpg",
+    "author": "HJAndrews",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_arctic_fox",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "arctic-fox.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arctic-fox.jpg",
+    "author": "Davebluedevil",
+    "license": "CC-BY-2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_wolf",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "wolf.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_common_european_wolf.jpg",
+    "author": "Artur Galicki",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_lion",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "lion.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lion_front_view_portrait.jpg",
+    "author": "Timothy Akolamazima",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_snow_leopard",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "snow-leopard.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Snow_leopard_%28Panthera_uncia%29.JPG",
+    "author": "Ksuryawanshi",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_golden_eagle",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "golden-eagle.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Golden_eagle_close_up_-_DPLA_-_4582cb9fbe93dae4583fe34f2244c234.jpg",
+    "author": "Garst, Warren, 1922-2016, photographer",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_white_tiger",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "white-tiger.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:WhiteTiger.jpg",
+    "author": "Santosh Namby Chandran",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_black_panther",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "black-panther.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tryst_with_Black_Panther.jpg",
+    "author": "Darshan Ganapathy",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "code": "avatar_white_peacock",
+    "itemType": "avatar",
+    "collection": "animals",
+    "file": "white-peacock.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:White_Peacock.jpg",
+    "author": "Syedshas",
+    "license": "CC-BY-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "pixelArt": false,
+    "cropCenter": [
+      0.5,
+      0.5
+    ]
+  }
+]

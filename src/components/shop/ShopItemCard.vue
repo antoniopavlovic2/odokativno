@@ -51,6 +51,12 @@
         :size="84"
       />
 
+      <PlayerBanner
+        v-else-if="item.itemType === 'banner'"
+        :banner="item"
+        class="banner-preview"
+      />
+
       <img
         v-else-if="item.itemType !== 'title' && imageUrl && !imageFailed"
         :src="imageUrl"
@@ -276,6 +282,9 @@ import { useEquipmentStore }
 
 import PlayerAvatar
   from '@/components/players/PlayerAvatar.vue'
+
+import PlayerBanner
+  from '@/components/players/PlayerBanner.vue'
 
 import PlayerCosmeticTitle
   from '@/components/players/PlayerCosmeticTitle.vue'
@@ -536,6 +545,12 @@ const urls = {
     );
 
   overflow: hidden;
+}
+
+
+.banner-preview {
+  min-height: 0;
+  max-height: 155px;
 }
 
 

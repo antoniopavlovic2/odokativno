@@ -88,7 +88,8 @@
           class="revealed-item"
           :class="{
             'revealed-item--frame': reward.itemType === 'frame',
-            'revealed-item--title': reward.itemType === 'title'
+            'revealed-item--title': reward.itemType === 'title',
+            'revealed-item--banner': reward.itemType === 'banner'
           }"
         >
 
@@ -98,6 +99,12 @@
             :avatar="equipmentStore.avatar"
             :frame="cosmeticReward"
             :size="112"
+          />
+
+          <PlayerBanner
+            v-else-if="reward.itemType === 'banner'"
+            :banner="cosmeticReward"
+            class="revealed-banner"
           />
 
           <img
@@ -263,6 +270,9 @@ import { useEquipmentStore }
 import PlayerAvatar
   from '@/components/players/PlayerAvatar.vue'
 
+import PlayerBanner
+  from '@/components/players/PlayerBanner.vue'
+
 import PlayerCosmeticTitle
   from '@/components/players/PlayerCosmeticTitle.vue'
 
@@ -306,9 +316,34 @@ const cosmeticReward = computed(() => {
 
   if (!props.reward) return null
 
+  const code = props.reward.code || props.reward.itemCode
+
+  let collectionKey = props.reward.collectionKey
+
+  // PURCHASE RESPONSE MAY NOT INCLUDE collectionKey
+
+  if (!collectionKey && props.reward.itemType === 'banner') {
+
+    if (code?.startsWith('banner_solid_')) {
+
+      collectionKey = 'solid_colors'
+
+    } else if (props.reward.imagePath?.startsWith('shop/banners/pixel-art/')) {
+
+      collectionKey = 'pixel_art'
+
+    } else if (props.reward.imagePath?.startsWith('shop/banners/animated/')) {
+
+      collectionKey = 'animated'
+
+    }
+
+  }
+
   return {
     ...props.reward,
-    code: props.reward.code || props.reward.itemCode,
+    code,
+    collectionKey,
   }
 
 })
@@ -1007,6 +1042,18 @@ async (opened) => {
   border: 0;
   box-shadow: none;
   overflow: visible;
+}
+
+.revealed-item--banner {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 12px;
+}
+
+.revealed-banner {
+  min-height: 0;
+  max-height: none;
 }
 
 .revealed-item--title {
