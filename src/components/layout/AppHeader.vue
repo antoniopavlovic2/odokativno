@@ -23,13 +23,6 @@
 
         <v-btn
           variant="text"
-          @click="emit('rules')"
-        >
-          Kako se igra?
-        </v-btn>
-
-        <v-btn
-          variant="text"
           prepend-icon="mdi-trophy-outline"
           :to="{ name: 'leaderboard' }"
           active-class="nav-active"
@@ -58,14 +51,44 @@
         Trgovina
       </v-btn>
 
-        <v-btn
-        v-if="isPermanentUser"
-        :to="{ name: 'achievements' }"
-        variant="text"
-        active-class="nav-active"
-      >
-        Postignuća
-      </v-btn>
+        <!-- VIŠE (PARTY, PRIJATELJI, POSTIGNUĆA, PRAVILA) -->
+
+        <v-menu
+          location="bottom end"
+          :close-on-content-click="true"
+        >
+
+          <template #activator="{ props }">
+
+            <v-btn
+              v-bind="props"
+              variant="text"
+              prepend-icon="mdi-dots-horizontal"
+            >
+              Više
+            </v-btn>
+
+          </template>
+
+          <v-list
+            density="compact"
+            nav
+            class="more-menu"
+          >
+
+            <v-list-item
+              v-for="item in moreLinks"
+              :key="item.title"
+              :to="item.to"
+              :prepend-icon="item.icon"
+              :title="item.title"
+              active-class="nav-active"
+              @click="item.rules && openRules()"
+            />
+
+          </v-list>
+
+        </v-menu>
 
         <!-- OBAVIJESTI -->
 
@@ -308,6 +331,23 @@
           :to="{ name: 'shop' }"
           prepend-icon="mdi-storefront-outline"
           title="Trgovina"
+        />
+
+        <v-list-item
+          :to="{ name: 'party' }"
+          prepend-icon="mdi-account-group-outline"
+          title="Party kviz"
+          active-class="nav-active"
+          @click="menu = false"
+        />
+
+        <v-list-item
+          v-if="isPermanentUser && !authStore.isRecovery"
+          :to="{ name: 'friends' }"
+          prepend-icon="mdi-account-multiple-outline"
+          title="Prijatelji"
+          active-class="nav-active"
+          @click="menu = false"
         />
 
         <v-list-item
@@ -579,6 +619,45 @@ const soundLabel = computed(() =>
 // MOBILNI KORISNIČKI RAČUN
 // =========================================
 
+const moreLinks = computed(() => {
+
+  const links = [
+
+    {
+      title: 'Party kviz',
+      icon: 'mdi-account-group-outline',
+      to: { name: 'party' },
+    },
+
+  ]
+
+  if (isPermanentUser.value && !authStore.isRecovery) {
+
+    links.push({
+      title: 'Prijatelji',
+      icon: 'mdi-account-multiple-outline',
+      to: { name: 'friends' },
+    })
+  }
+
+  if (isPermanentUser.value) {
+
+    links.push({
+      title: 'Postignuća',
+      icon: 'mdi-medal-outline',
+      to: { name: 'achievements' },
+    })
+  }
+
+  links.push({
+    title: 'Kako se igra?',
+    icon: 'mdi-help-circle-outline',
+    rules: true,
+  })
+
+  return links
+})
+
 const accountRoute = computed(() => {
 
   if (authStore.isRecovery) {
@@ -712,6 +791,14 @@ watch(
 
 .auth-button {
   border-radius: 8px;
+}
+
+.more-menu {
+  min-width: 220px;
+}
+
+.more-menu .v-list-item {
+  font-size: 14px;
 }
 
 /* =========================================

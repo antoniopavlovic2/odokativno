@@ -303,6 +303,49 @@ const routes = [
 },
 
   // =========================================
+  // PRIJATELJI I PARTY
+  // =========================================
+
+  {
+    path: '/prijatelji',
+    name: 'friends',
+    component: () =>
+      import('@/views/FriendsView.vue'),
+    meta: {
+      title: 'Prijatelji | ODOKATIVNO.',
+      description:
+        'Dodaj prijatelje i okupi ekipu za party kviz.',
+      robots: 'noindex, nofollow',
+    },
+  },
+
+  {
+    path: '/party',
+    name: 'party',
+    component: () =>
+      import('@/views/PartyView.vue'),
+    meta: {
+      title: 'Party kviz | ODOKATIVNO.',
+      description:
+        'Napravi party, podijeli kod i igrajte friendly kviz u stvarnom vremenu.',
+      robots: 'noindex, nofollow',
+    },
+  },
+
+  {
+    path: '/party/:code',
+    name: 'party-room',
+    component: () =>
+      import('@/views/PartyRoomView.vue'),
+    meta: {
+      title: 'Party soba | ODOKATIVNO.',
+      description:
+        'Soba party kviza u stvarnom vremenu.',
+      robots: 'noindex, nofollow',
+    },
+  },
+
+  // =========================================
   // NEPOSTOJEĆE STRANICE
   // =========================================
 

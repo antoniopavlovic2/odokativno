@@ -15,9 +15,40 @@ function client() {
 // DOHVAT OBAVIJESTI
 // =========================================
 
+function mapNotification(row) {
+
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    level: row.level,
+    createdAt: row.created_at,
+    authorName: row.author_username || '',
+    read: Boolean(row.is_read),
+  }
+}
+
 export async function getNotifications() {
 
+  // RPC vraća i pošiljatelja (profiles.username)
+  // i stanje "pročitano" za trenutnog igrača.
+
   const { data, error } = await client()
+    .rpc('get_notifications')
+
+  if (!error) {
+    return (data || []).map(mapNotification)
+  }
+
+  console.warn(
+    '[Notifications] RPC get_notifications nije dostupan:',
+    error.message
+  )
+
+  // Rezerva dok migracija nije pokrenuta:
+  // bez pošiljatelja, ali popis i broj rade.
+
+  const fallback = await client()
 
     .from('notifications')
     .select(`
@@ -32,17 +63,13 @@ export async function getNotifications() {
     .order('created_at', { ascending: false })
     .limit(50)
 
-  if (error) throw error
+  if (fallback.error) throw fallback.error
 
   // RLS na notification_reads vraća
   // samo retke trenutnog igrača.
 
-  return (data || []).map(row => ({
-    id: row.id,
-    title: row.title,
-    body: row.body,
-    level: row.level,
-    createdAt: row.created_at,
+  return (fallback.data || []).map(row => ({
+    ...mapNotification(row),
     read:
       Array.isArray(row.reads) &&
       row.reads.length > 0,

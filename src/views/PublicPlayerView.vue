@@ -358,6 +358,94 @@
 
           </section>
 
+          <!-- PRIJATELJI -->
+
+          <section class="feature-card">
+
+            <div class="feature-heading">
+
+              <div class="feature-icon">
+
+                <v-icon size="24">
+                  mdi-account-multiple-outline
+                </v-icon>
+
+              </div>
+
+              <div>
+
+                <h2>Prijatelji.</h2>
+
+                <p>
+                  {{ friends.friendCount }} prijatelja ·
+                  {{ friends.mutualCount }} zajedničkih
+                </p>
+
+              </div>
+
+            </div>
+
+            <v-btn
+              v-if="!authStore.isAuthenticated"
+              block
+              variant="outlined"
+              class="friend-action"
+              to="/prijava"
+            >
+              Prijavi se za dodavanje
+            </v-btn>
+
+            <v-btn
+              v-else-if="friendStatus === 'none'"
+              block
+              color="#181818"
+              elevation="0"
+              class="friend-action"
+              :loading="friendBusy"
+              prepend-icon="mdi-account-plus-outline"
+              @click="addFriend"
+            >
+              Dodaj prijatelja
+            </v-btn>
+
+            <v-btn
+              v-else-if="friendStatus === 'pending_out'"
+              block
+              variant="outlined"
+              class="friend-action"
+              disabled
+              prepend-icon="mdi-clock-outline"
+            >
+              Zahtjev je poslan
+            </v-btn>
+
+            <v-btn
+              v-else-if="friendStatus === 'pending_in'"
+              block
+              color="#facc15"
+              elevation="0"
+              class="friend-action"
+              :loading="friendBusy"
+              prepend-icon="mdi-account-check-outline"
+              @click="acceptFriend"
+            >
+              Prihvati zahtjev
+            </v-btn>
+
+            <v-btn
+              v-else
+              block
+              variant="outlined"
+              class="friend-action"
+              :loading="friendBusy"
+              prepend-icon="mdi-account-minus-outline"
+              @click="removeFriend"
+            >
+              Prijatelji · ukloni
+            </v-btn>
+
+          </section>
+
           <PlayerLeagueMedals
             :username="player.username"
             />
@@ -410,6 +498,11 @@ import {
   usePlayerAppearances,
 } from '@/composables/usePlayerAppearances'
 
+import { useAuthStore } from '@/stores/authStore'
+
+import * as friendService
+  from '@/services/friendService'
+
 import PlayerBanner
   from '@/components/players/PlayerBanner.vue'
 
@@ -425,6 +518,8 @@ const route = useRoute()
 // =========================================
 // STANJE
 // =========================================
+
+const authStore = useAuthStore()
 
 const player = ref(null)
 
@@ -496,6 +591,127 @@ function safeUrl(value) {
     return ''
   }
 }
+
+// =========================================
+// PRIJATELJI
+// =========================================
+
+const friends = ref({
+  friendCount: 0,
+  mutualCount: 0,
+})
+
+const friendStatus = ref('none')
+const friendBusy = ref(false)
+
+async function loadFriends() {
+
+  const username = player.value?.username
+
+  if (!username) return
+
+  try {
+
+    const [counts, status] = await Promise.all([
+
+      friendService.getFriendCounts(username),
+
+      friendService.getFriendStatus(username),
+
+    ])
+
+    friends.value = counts
+    friendStatus.value = status || 'none'
+
+  } catch (error) {
+
+    console.warn('[Friends]', error)
+  }
+}
+
+async function addFriend() {
+
+  if (friendBusy.value) return
+
+  friendBusy.value = true
+
+  try {
+
+    await friendService.sendFriendRequest(
+      player.value.username
+    )
+
+    await loadFriends()
+
+  } catch (error) {
+
+    console.warn('[Friends]', error)
+
+  } finally {
+
+    friendBusy.value = false
+  }
+}
+
+async function acceptFriend() {
+
+  if (friendBusy.value) return
+
+  friendBusy.value = true
+
+  try {
+
+    await friendService.sendFriendRequest(
+      player.value.username
+    )
+
+    await loadFriends()
+
+  } catch (error) {
+
+    console.warn('[Friends]', error)
+
+  } finally {
+
+    friendBusy.value = false
+  }
+}
+
+async function removeFriend() {
+
+  if (friendBusy.value) return
+
+  friendBusy.value = true
+
+  try {
+
+    await friendService.removeFriend(
+      player.value.username
+    )
+
+    await loadFriends()
+
+  } catch (error) {
+
+    console.warn('[Friends]', error)
+
+  } finally {
+
+    friendBusy.value = false
+  }
+}
+
+watch(
+
+  () => player.value?.username,
+
+  () => {
+
+    void loadFriends()
+  },
+
+  { immediate: true }
+)
 
 const playerTitle = computed(() =>
 
@@ -895,6 +1111,19 @@ onBeforeUnmount(() => {
 
   font-size: 11px;
   color: #bdbdbd;
+}
+
+.friend-action {
+  margin-top: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 700;
+  border-radius: 9px;
+}
+
+.friend-action.v-btn--variant-outlined {
+  border-color: #d8d5ca;
+  color: #181818;
 }
 
 /* KARTICE */

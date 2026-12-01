@@ -202,6 +202,33 @@
             {{ item.body }}
           </p>
 
+          <div class="notification-author">
+
+            <v-icon size="15">
+              {{ item.authorName
+                ? 'mdi-account-outline'
+                : 'mdi-shield-account-outline' }}
+            </v-icon>
+
+            <template v-if="item.authorName">
+
+              <span>Poslao</span>
+
+              <router-link
+                :to="'/igrac/' +
+                  encodeURIComponent(item.authorName)"
+              >
+                {{ item.authorName }}
+              </router-link>
+
+            </template>
+
+            <span v-else>
+              Odokativno tim
+            </span>
+
+          </div>
+
         </div>
 
       </article>
@@ -479,6 +506,29 @@ h1 {
   color: #4b4a45;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.notification-author {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e3e0d4;
+  font-size: 12px;
+  color: #66645d;
+}
+
+.notification-author a {
+  color: #181818;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.notification-author a:hover {
+  color: #94721c;
 }
 
 @media (max-width: 599px) {

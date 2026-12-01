@@ -458,14 +458,28 @@
             <div class="friends-content">
               <h2>Prijatelji.</h2>
 
-              <p>
+              <p v-if="friendStore.pendingCount">
+                {{ friendStore.pendingCount }}
+                {{ friendStore.pendingCount === 1
+                  ? 'novi zahtjev'
+                  : 'nova zahtjeva' }}
+                čeka odgovor.
+              </p>
+
+              <p v-else>
                 Dodaj prijatelje i uspoređuj rezultate.
               </p>
             </div>
 
-            <span class="soon-label">
-              Uskoro
-            </span>
+            <router-link
+              :to="{ name: 'friends' }"
+              class="friends-link"
+            >
+              {{ friendStore.friendCount }}
+              {{ friendStore.friendCount === 1
+                ? 'prijatelj'
+                : 'prijatelja' }}
+            </router-link>
 
           </section>
 
@@ -685,12 +699,16 @@ import PlayerLeagueMedals
   import PlayerCosmeticTitle
   from '@/components/players/PlayerCosmeticTitle.vue'
 
+import { useFriendStore }
+  from '@/stores/friendStore'
+
 const router = useRouter()
 
 const authStore = useAuthStore()
 const walletStore = useWalletStore()
 const progressionStore = useProgressionStore()
 const equipmentStore = useEquipmentStore()
+const friendStore = useFriendStore()
 
 const profile = ref(null)
 const username = ref('')
@@ -1489,6 +1507,22 @@ onUnmounted(() => {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.5px;
+}
+
+.friends-link {
+  flex-shrink: 0;
+  background: #181818;
+  color: #facc15;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.friends-link:hover {
+  background: #2c2c2c;
 }
 
 .feature-heading p,
