@@ -1,5 +1,9 @@
 <template>
-  <div class="player-banner">
+  <div
+    class="player-banner"
+    @mouseenter="hovered = true"
+    @mouseleave="hovered = false"
+  >
 
     <div
       v-if="solidColor"
@@ -46,7 +50,7 @@
 
 <script setup>
 
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 
 import { getAssetUrl }
 
@@ -82,6 +86,37 @@ const props = defineProps({
 
 const imageFailed = ref(false)
 
+const hovered = ref(false)
+const reducedMotion = ref(true)
+let motionQuery = null
+
+function syncMotion() {
+  reducedMotion.value = !!motionQuery?.matches
+}
+
+onMounted(() => {
+  if (typeof window.matchMedia === 'function') {
+    motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    syncMotion()
+    if (motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', syncMotion)
+    } else {
+      motionQuery.addListener(syncMotion)
+    }
+  } else {
+    reducedMotion.value = false
+  }
+})
+
+onBeforeUnmount(() => {
+  if (!motionQuery) return
+  if (motionQuery.removeEventListener) {
+    motionQuery.removeEventListener('change', syncMotion)
+  } else {
+    motionQuery.removeListener(syncMotion)
+  }
+})
+
 
 const solidColor = computed(() =>
 
@@ -97,11 +132,31 @@ const animatedStyle = computed(() =>
 )
 
 
-const imageUrl = computed(() =>
+// Animated assets embed the poster hash in their filename.
+// Both files keep independent content hashes for the existing R2 uploader.
+const posterPath = computed(() => {
+  const path = props.banner?.imagePath
+  if (typeof path !== 'string') return null
 
-  getAssetUrl(props.banner?.imagePath)
+  const match = path.match(
+    /^(shop\/banners\/animated\/[a-z0-9-]+)-p([a-f0-9]{12})-[a-f0-9]{12}\.webp$/
+  )
 
-)
+  return match ? `${match[1]}-poster-${match[2]}.webp` : null
+})
+
+const imageUrl = computed(() => {
+  const play = !reducedMotion.value && (
+    props.playback === 'auto' ||
+    (props.playback === 'hover' && hovered.value)
+  )
+
+  return getAssetUrl(
+    posterPath.value && !play
+      ? posterPath.value
+      : props.banner?.imagePath
+  )
+})
 
 
 watch(imageUrl, () => {

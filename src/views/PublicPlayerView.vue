@@ -114,27 +114,23 @@
 
             <!-- BANNER -->
 
-            <div
-              class="player-banner"
-              aria-hidden="true"
-            >
-
-              <span class="banner-decoration">
-                ?
-              </span>
-
-              <span class="banner-brand">
-                ODOKATIVNO.
-              </span>
-
-            </div>
+            <PlayerBanner
+              :banner="appearance?.banner"
+            />
 
             <!-- IDENTITET -->
 
             <div class="player-content">
 
-              <div class="player-avatar">
-                {{ playerInitial }}
+              <div class="hero-avatar">
+
+                <PlayerAvatar
+                  :username="player.username"
+                  :avatar="appearance?.avatar"
+                  :frame="appearance?.frame"
+                  :size="96"
+                />
+
               </div>
 
               <div class="player-heading">
@@ -149,7 +145,15 @@
                     :level="player.level"
                   />
 
-                  <span class="player-title">
+                  <PlayerCosmeticTitle
+                    v-if="appearance?.title"
+                    :title="appearance.title"
+                  />
+
+                  <span
+                    v-else
+                    class="player-title"
+                  >
                     {{ playerTitle }}
                   </span>
 
@@ -193,6 +197,53 @@
                 </div>
 
               </div>
+
+              <!-- LICENCE VIZUALA -->
+
+              <details
+                v-if="creditedItems.length"
+                class="appearance-credits"
+              >
+
+                <summary>
+                  Autori i licence vizuala
+                </summary>
+
+                <div
+                  v-for="item in creditedItems"
+                  :key="item.code"
+                  class="credit-item"
+                >
+
+                  <strong>{{ item.name }}</strong>
+
+                  <span>{{ item.imageCredit }}</span>
+
+                  <a
+                    v-if="safeUrl(item.imageSourceUrl)"
+                    :href="safeUrl(item.imageSourceUrl)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Izvor
+                  </a>
+
+                  <a
+                    v-if="licenseUrl(item.imageLicense)"
+                    :href="licenseUrl(item.imageLicense)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ item.imageLicense }}
+                  </a>
+
+                  <span v-else>
+                    {{ item.imageLicense }}
+                  </span>
+
+                </div>
+
+              </details>
 
               <div class="public-profile-label">
 
@@ -307,11 +358,6 @@
 
           </section>
 
-          <PlayerAppearanceCard
-            v-if="player"
-            :username="player.username"
-            class="mb-5"
-            />
           <PlayerLeagueMedals
             :username="player.username"
             />
@@ -360,9 +406,18 @@ import PlayerLeagueMedals
 import PlayerAchievements
   from '@/components/players/PlayerAchievements.vue'
 
-  import PlayerAppearanceCard
+import {
+  usePlayerAppearances,
+} from '@/composables/usePlayerAppearances'
 
-  from '@/components/players/PlayerAppearanceCard.vue'
+import PlayerBanner
+  from '@/components/players/PlayerBanner.vue'
+
+import PlayerAvatar
+  from '@/components/players/PlayerAvatar.vue'
+
+import PlayerCosmeticTitle
+  from '@/components/players/PlayerCosmeticTitle.vue'
 
 
 const route = useRoute()
@@ -383,13 +438,64 @@ let requestId = 0
 // IDENTITET IGRAČA
 // =========================================
 
-const playerInitial = computed(() =>
-
-  Array.from(
-    player.value?.username || '?'
-  )[0].toUpperCase()
-
+const publicAppearance = usePlayerAppearances(
+  () => player.value ? [player.value.username] : []
 )
+
+const appearance = computed(() =>
+  publicAppearance.appearanceFor(
+    player.value?.username
+  )
+)
+
+const creditedItems = computed(() =>
+  [
+    appearance.value?.avatar,
+    appearance.value?.banner,
+  ].filter(item =>
+    item &&
+    (
+      item.imageCredit ||
+      item.imageLicense
+    )
+  )
+)
+
+const LICENSE_URLS = {
+
+  'CC-BY-SA-4.0':
+    'https://creativecommons.org/licenses/by-sa/4.0/',
+
+  'CC-BY-2.0':
+    'https://creativecommons.org/licenses/by/2.0/',
+
+  'CC-BY-4.0':
+    'https://creativecommons.org/licenses/by/4.0/',
+
+  'CC0-1.0':
+    'https://creativecommons.org/publicdomain/zero/1.0/',
+
+}
+
+function licenseUrl(license) {
+  return LICENSE_URLS[license] || ''
+}
+
+function safeUrl(value) {
+
+  try {
+
+    const url = new URL(value)
+
+    return url.protocol === 'https:'
+      ? url.href
+      : ''
+
+  } catch {
+
+    return ''
+  }
+}
 
 const playerTitle = computed(() =>
 
@@ -665,42 +771,6 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* BANNER */
-
-.player-banner {
-  position: relative;
-  height: 158px;
-  overflow: hidden;
-
-  background: repeating-linear-gradient(
-    -45deg,
-    #242424,
-    #242424 24px,
-    #2c2a21 24px,
-    #2c2a21 42px
-  );
-}
-
-.banner-decoration {
-  position: absolute;
-  right: 24px;
-  bottom: -68px;
-  font-size: 240px;
-  font-weight: 700;
-  color: rgba(250, 204, 21, 0.15);
-  line-height: 1;
-}
-
-.banner-brand {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #facc15;
-  letter-spacing: 2px;
-}
-
 /* SADRŽAJ PROFILA */
 
 .player-content {
@@ -710,26 +780,46 @@ onBeforeUnmount(() => {
 
 /* AVATAR */
 
-.player-avatar {
+.hero-avatar {
   position: relative;
-
-  display: grid;
-  place-items: center;
-
-  width: 96px;
-  height: 96px;
-
-  background: #facc15;
-  color: #181818;
-
-  border: 5px solid #181818;
-  border-radius: 50%;
-
-  font-size: 42px;
-  font-weight: 700;
+  z-index: 1;
 
   margin-top: -48px;
   margin-bottom: 18px;
+}
+
+/* LICENCE VIZUALA */
+
+.appearance-credits {
+  margin-top: 20px;
+  font-size: 11px;
+  color: #b9b6ac;
+}
+
+.appearance-credits summary {
+  cursor: pointer;
+}
+
+.credit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  margin-top: 8px;
+  padding: 10px;
+
+  background: #252525;
+  border-radius: 8px;
+
+  overflow-wrap: anywhere;
+}
+
+.credit-item strong {
+  color: #fffdf6;
+}
+
+.credit-item a {
+  color: #facc15;
 }
 
 /* KORISNIČKO IME */
@@ -1000,19 +1090,12 @@ onBeforeUnmount(() => {
     margin-bottom: 20px;
   }
 
-  .player-banner {
-    height: 120px;
-  }
-
   .player-content {
     padding: 0 20px 22px;
   }
 
-  .player-avatar {
-    width: 82px;
-    height: 82px;
+  .hero-avatar {
     margin-top: -41px;
-    font-size: 36px;
   }
 
   .feature-card {

@@ -67,6 +67,10 @@
         Postignuća
       </v-btn>
 
+        <!-- OBAVIJESTI -->
+
+        <NotificationBell />
+
         <!-- NOVČANIK -->
 
         <WalletBalance />
@@ -157,6 +161,10 @@
       <!-- MOBILNA I TABLET NAVIGACIJA -->
 
       <div class="mobile-nav d-flex d-lg-none">
+
+        <!-- OBAVIJESTI -->
+
+        <NotificationBell />
 
         <!-- NOVČANIK -->
 
@@ -310,6 +318,30 @@
         />
 
      
+        <!-- OBAVIJESTI -->
+
+        <v-list-item
+          v-if="isPermanentUser && !authStore.isRecovery"
+          :to="{ name: 'notifications' }"
+          prepend-icon="mdi-bell-outline"
+          title="Obavijesti"
+          active-class="nav-active"
+          @click="menu = false"
+        >
+          <template
+            v-if="notificationsStore.unreadCount > 0"
+            #append
+          >
+            <v-chip
+              size="small"
+              color="primary"
+              class="font-weight-bold"
+            >
+              {{ notificationsStore.unreadCount }}
+            </v-chip>
+          </template>
+        </v-list-item>
+
         <!-- MOJ PROFIL -->
 
         <v-list-item
@@ -474,6 +506,9 @@ import AdminAccessButton
 import WalletBalance
   from '@/components/wallet/WalletBalance.vue'
 
+import NotificationBell
+  from '@/components/notifications/NotificationBell.vue'
+
   import PlayerAvatar
 
   from '@/components/players/PlayerAvatar.vue'
@@ -481,6 +516,10 @@ import WalletBalance
 import { useEquipmentStore }
 
   from '@/stores/equipmentStore'
+
+import { useNotificationStore }
+
+  from '@/stores/notificationStore'
 
 // =========================================
 // STOREOVI
@@ -490,6 +529,8 @@ const settingsStore = useSettingsStore()
 const authStore = useAuthStore()
 const adminStore = useAdminStore()
 const equipmentStore = useEquipmentStore()
+
+const notificationsStore = useNotificationStore()
 
 const route = useRoute()
 

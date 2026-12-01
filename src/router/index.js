@@ -182,6 +182,18 @@ const routes = [
   },
 
   {
+  path: '/obavijesti',
+  name: 'notifications',
+  component: () =>
+    import('@/views/NotificationsView.vue'),
+  meta: {
+    title: 'Obavijesti | ODOKATIVNO.',
+    description: 'Novosti i važne informacije iz igre ODOKATIVNO.',
+    robots: 'noindex, nofollow',
+  },
+  },
+
+  {
   path: '/igrac/:username',
   name: 'public-player',
 

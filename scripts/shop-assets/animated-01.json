@@ -1,0 +1,17 @@
+[
+  {
+    "code": "banner_animated_midnight_rain",
+    "itemType": "banner",
+    "collection": "animated",
+    "file": "midnight-rain.gif",
+    "sourceUrl": "https://chatgpt.com/",
+    "author": "ODOKATIVNO — originalna proceduralna animacija izrađena uz ChatGPT",
+    "license": "AI-GENERATED",
+    "licenseUrl": "https://openai.com/policies/terms-of-use/",
+    "cropCenter": [
+      0.5,
+      0.5
+    ],
+    "pixelArt": true
+  }
+]

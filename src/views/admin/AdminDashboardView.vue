@@ -118,6 +118,7 @@
       <AdminPurchasePreview class="mt-6" />
       <AdminShopManager class="mt-6" />
       <AdminCosmeticPreview class="mt-6" />
+      <AdminNotificationComposer />
 
       <!-- STATISTIKA -->
 
@@ -645,6 +646,9 @@ import AdminShopManager
   from '@/components/admin/AdminShopManager.vue'
 
 import AdminCosmeticPreview from '@/components/admin/AdminCosmeticPreview.vue'
+
+import AdminNotificationComposer
+  from '@/components/admin/AdminNotificationComposer.vue'
 
 const authStore = useAuthStore()
 const adminStore = useAdminStore()

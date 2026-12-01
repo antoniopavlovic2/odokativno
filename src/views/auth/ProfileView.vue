@@ -149,30 +149,35 @@
 
           <section class="profile-hero">
 
-            <div class="hero-banner">
+            <!-- BANNER -->
 
-              <div class="banner-brand">
-                ODOKATIVNO.
-              </div>
+            <PlayerBanner
+              :banner="equipmentStore.banner"
+            />
 
-              <div
-                class="banner-symbol"
-                aria-hidden="true"
-              >
-                ?
-              </div>
+            <!-- AVATAR I IDENTITET -->
 
-              <div class="player-identity">
+            <div class="hero-body">
 
-                <div class="player-avatar">
-                  {{ avatarInitial }}
-                </div>
+              <div class="hero-identity">
+
+                <PlayerAvatar
+                  :username="profile.username"
+                  :avatar="equipmentStore.avatar"
+                  :frame="equipmentStore.frame"
+                  :size="96"
+                />
 
                 <div class="player-info">
 
                   <h2>{{ profile.username }}</h2>
 
-                  <p v-if="progressionStore.progress">
+                  <PlayerCosmeticTitle
+                    v-if="equipmentStore.title"
+                    :title="equipmentStore.title"
+                  />
+
+                  <p v-else-if="progressionStore.progress">
                     {{ playerTitle }}
                   </p>
 
@@ -180,9 +185,72 @@
                     Igrač
                   </p>
 
+                  <span class="avatar-name">
+                    {{
+                      equipmentStore.avatar?.name ||
+                      'Zadani avatar'
+                    }}
+                  </span>
+
                 </div>
 
               </div>
+
+              <v-btn
+                class="appearance-button"
+                :to="{
+                  name: 'shop',
+                  query: { tab: 'inventory' }
+                }"
+                prepend-icon="mdi-palette-outline"
+              >
+                Uredi izgled
+              </v-btn>
+
+              <details
+                v-if="creditedItems.length"
+                class="appearance-credits"
+              >
+
+                <summary>
+                  Autori i licence vizuala
+                </summary>
+
+                <div
+                  v-for="item in creditedItems"
+                  :key="item.code"
+                  class="credit-item"
+                >
+
+                  <strong>{{ item.name }}</strong>
+
+                  <span>{{ item.imageCredit }}</span>
+
+                  <a
+                    v-if="safeUrl(item.imageSourceUrl)"
+                    :href="safeUrl(item.imageSourceUrl)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Izvor
+                  </a>
+
+                  <a
+                    v-if="licenseUrl(item.imageLicense)"
+                    :href="licenseUrl(item.imageLicense)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ item.imageLicense }}
+                  </a>
+
+                  <span v-else>
+                    {{ item.imageLicense }}
+                  </span>
+
+                </div>
+
+              </details>
 
             </div>
 
@@ -321,12 +389,6 @@
           <!-- STATISTIKA I TJEDNI STREAK -->
 
         <PlayerStatistics compact />
-        <PlayerAppearanceCard
-        v-if="profile"
-        :username="profile.username"
-        own
-        class="mb-5"
-        />
         <PlayerLeagueMedals
         v-if="profile"
         :username="profile.username"
@@ -611,15 +673,24 @@ import PlayerLeagueMedals
   import PlayerAchievements
   from '@/components/players/PlayerAchievements.vue'
 
-  import PlayerAppearanceCard
+  import { useEquipmentStore }
+  from '@/stores/equipmentStore'
 
-  from '@/components/players/PlayerAppearanceCard.vue'
+  import PlayerBanner
+  from '@/components/players/PlayerBanner.vue'
+
+  import PlayerAvatar
+  from '@/components/players/PlayerAvatar.vue'
+
+  import PlayerCosmeticTitle
+  from '@/components/players/PlayerCosmeticTitle.vue'
 
 const router = useRouter()
 
 const authStore = useAuthStore()
 const walletStore = useWalletStore()
 const progressionStore = useProgressionStore()
+const equipmentStore = useEquipmentStore()
 
 const profile = ref(null)
 const username = ref('')
@@ -651,14 +722,6 @@ const canAccess = computed(() =>
 // =========================================
 // AVATAR I TITULA
 // =========================================
-
-const avatarInitial = computed(() =>
-
-  (
-    profile.value?.username?.charAt(0) || 'O'
-  ).toUpperCase()
-
-)
 
 const playerTitle = computed(() => {
 
@@ -726,6 +789,59 @@ const collection = [
   },
 
 ]
+
+// =========================================
+// LICENCE VIZUALA
+// =========================================
+
+const creditedItems = computed(() =>
+  [
+    equipmentStore.avatar,
+    equipmentStore.banner,
+  ].filter(item =>
+    item &&
+    (
+      item.imageCredit ||
+      item.imageLicense
+    )
+  )
+)
+
+const LICENSE_URLS = {
+
+  'CC-BY-SA-4.0':
+    'https://creativecommons.org/licenses/by-sa/4.0/',
+
+  'CC-BY-2.0':
+    'https://creativecommons.org/licenses/by/2.0/',
+
+  'CC-BY-4.0':
+    'https://creativecommons.org/licenses/by/4.0/',
+
+  'CC0-1.0':
+    'https://creativecommons.org/publicdomain/zero/1.0/',
+
+}
+
+function licenseUrl(license) {
+  return LICENSE_URLS[license] || ''
+}
+
+function safeUrl(value) {
+
+  try {
+
+    const url = new URL(value)
+
+    return url.protocol === 'https:'
+      ? url.href
+      : ''
+
+  } catch {
+
+    return ''
+  }
+}
 
 // =========================================
 // FORMATIRANJE
@@ -1137,61 +1253,61 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.hero-banner {
-  position: relative;
-  padding: 24px;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      transparent 0px,
-      transparent 32px,
-      rgba(250, 204, 21, 0.055) 32px,
-      rgba(250, 204, 21, 0.055) 56px
-    );
+.hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 24px 24px;
 }
 
-.banner-brand {
-  position: relative;
-  z-index: 1;
-  color: #facc15;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  margin-bottom: 26px;
-}
-
-.banner-symbol {
-  position: absolute;
-  right: 12px;
-  bottom: -88px;
-  color: rgba(250, 204, 21, 0.09);
-  font-size: 310px;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.player-identity {
-  position: relative;
-  z-index: 1;
+.hero-identity {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 
-.player-avatar {
-  width: 92px;
-  height: 92px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border: 4px solid #facc15;
-  border-radius: 50%;
-  background: #252525;
-  color: #facc15;
-  font-size: 44px;
+.appearance-button {
+  align-self: flex-start;
+  background: #facc15 !important;
+  color: #181818 !important;
+  border-radius: 9px;
   font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.avatar-name {
+  color: #b9b6ac;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.appearance-credits {
+  font-size: 11px;
+  color: #b9b6ac;
+}
+
+.appearance-credits summary {
+  cursor: pointer;
+}
+
+.credit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 10px;
+  background: #252525;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.credit-item strong {
+  color: #fffdf6;
+}
+
+.credit-item a {
+  color: #facc15;
 }
 
 .player-info {
@@ -1665,17 +1781,11 @@ onUnmounted(() => {
     padding: 0 10px;
   }
 
-  .hero-banner {
-    padding: 20px;
+  .hero-body {
+    padding: 14px 20px 20px;
   }
 
-  .player-avatar {
-    width: 70px;
-    height: 70px;
-    font-size: 34px;
-  }
-
-  .player-identity {
+  .hero-identity {
     gap: 14px;
   }
 
