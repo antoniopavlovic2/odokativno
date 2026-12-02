@@ -281,6 +281,12 @@
               {{ phaseLabel }}
             </span>
 
+            <span class="answer-count">
+              {{ partyStore.answeredCount }}
+              / {{ partyStore.players.length }}
+              odgovorilo
+            </span>
+
           </div>
 
           <PartyQuestionPanel
@@ -294,41 +300,7 @@
             @submit="submitAnswer"
           />
 
-          <p
-            v-if="partyStore.phase === 'reveal'"
-            class="next-hint"
-          >
-            Sljedeće pitanje za
-            {{ partyStore.remaining }} s
-          </p>
-
         </div>
-
-        <aside class="game-side">
-
-          <div class="score-card">
-
-            <span>Moj rezultat</span>
-
-            <strong>
-              {{ formatNumber(partyStore.myScore) }}
-            </strong>
-
-            <small>
-              bodova
-            </small>
-
-          </div>
-
-          <PartyLeaderboard
-            :players="partyStore.players"
-            :phase="partyStore.phase"
-            :previous-order="partyStore.previousOrder"
-            :my-username="authStore.username || ''"
-            title="Poredak uživo"
-          />
-
-        </aside>
 
       </div>
 
@@ -387,9 +359,6 @@ import { usePartyStore } from '@/stores/partyStore'
 
 import PartyQuestionPanel
   from '@/components/party/PartyQuestionPanel.vue'
-
-import PartyLeaderboard
-  from '@/components/party/PartyLeaderboard.vue'
 
 import PartyResultsPanel
   from '@/components/party/PartyResultsPanel.vue'
@@ -475,10 +444,6 @@ const correctAnswerLabel = computed(() => {
 
   return accepted.slice(0, 2).join(' / ')
 })
-
-function formatNumber(value) {
-  return formatter.format(Number(value) || 0)
-}
 
 // =====================================
 // ULAZ U SOBU
@@ -851,18 +816,17 @@ onBeforeUnmount(() => {
 /* IGRA */
 
 .game-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+  display: block;
 }
 
-.game-main,
-.game-side {
+.game-main {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .game-status {
@@ -901,35 +865,10 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 
-.score-card {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  background: #fef3c7;
-  border: 1px solid #e8d49a;
-  border-radius: 14px;
-  padding: 14px 18px;
-}
-
-.score-card span,
-.score-card small {
+.answer-count {
   font-size: 11px;
-  color: #6b5b23;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-
-.score-card strong {
-  margin-left: auto;
-  font-size: 22px;
-  color: #181818;
-  font-variant-numeric: tabular-nums;
-}
-
-.next-hint {
-  font-size: 12px;
   color: #66645d;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .error-text {
@@ -949,7 +888,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 960px) {
-  .game-grid,
   .lobby-grid {
     grid-template-columns: minmax(0, 1fr);
   }

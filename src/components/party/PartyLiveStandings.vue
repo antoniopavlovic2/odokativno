@@ -154,9 +154,20 @@
             </template>
           </span>
 
-          <strong class="score">
-            {{ formatNumber(displayScore(player)) }}
-          </strong>
+          <div class="score-block">
+
+            <strong class="score">
+              {{ formatNumber(displayScore(player)) }}
+            </strong>
+
+            <span
+              v-if="player.roundPoints > 0"
+              class="round-points"
+            >
+              +{{ formatNumber(player.roundPoints) }}
+            </span>
+
+          </div>
 
         </li>
 
@@ -719,11 +730,16 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
-.score {
+.score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
   flex-shrink: 0;
-
   min-width: 62px;
+}
 
+.score {
   font-size: 16px;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -731,6 +747,14 @@ onBeforeUnmount(() => {
 
 .is-leader .score {
   color: #facc15;
+}
+
+.round-points {
+  color: #49d17a;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .standings-note {
@@ -823,8 +847,11 @@ onBeforeUnmount(() => {
     width: 84px;
   }
 
-  .score {
+  .score-block {
     min-width: 52px;
+  }
+
+  .score {
     font-size: 15px;
   }
 
