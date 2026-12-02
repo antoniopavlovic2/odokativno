@@ -345,6 +345,24 @@
         @leave="leaveRoom"
       />
 
+      <!-- POREDAK IZMEĐU PITANJA -->
+
+      <Transition name="standings-fade">
+
+        <PartyLiveStandings
+          v-if="showStandings"
+          :key="partyStore.position"
+          :players="partyStore.players"
+          :previous-order="partyStore.previousOrder"
+          :my-username="authStore.username || ''"
+          :position="partyStore.position"
+          :question-count="questionCount"
+          :correct-answer="correctAnswerLabel"
+          :remaining="partyStore.remaining"
+        />
+
+      </Transition>
+
     </template>
 
   </v-container>
@@ -375,6 +393,9 @@ import PartyLeaderboard
 
 import PartyResultsPanel
   from '@/components/party/PartyResultsPanel.vue'
+
+import PartyLiveStandings
+  from '@/components/party/PartyLiveStandings.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -411,6 +432,49 @@ const phaseLabel = computed(() => ({
   reveal: 'Točan odgovor',
 
 }[partyStore.phase] || ''))
+
+// Animirani poredak prikazujemo samo u fazi
+// otkrivanja odgovora, a nestaje čim krene
+// sljedeće pitanje (pregled i odbrojavanje).
+
+const showStandings = computed(() =>
+
+  partyStore.phase === 'reveal' &&
+  partyStore.players.length > 0
+
+)
+
+const correctAnswerLabel = computed(() => {
+
+  const question = partyStore.question
+
+  if (!question) return ''
+
+  if (
+    question.type === 'choice' ||
+    question.type === 'odd'
+  ) {
+
+    return question.options?.[question.correct] || ''
+  }
+
+  if (question.type === 'range') {
+
+    const value = formatter.format(
+      Number(question.answer) || 0
+    )
+
+    return question.unit
+      ? value + ' ' + question.unit
+      : value
+  }
+
+  const accepted = Array.isArray(question.accepted)
+    ? question.accepted
+    : []
+
+  return accepted.slice(0, 2).join(' / ')
+})
 
 function formatNumber(value) {
   return formatter.format(Number(value) || 0)
@@ -872,6 +936,16 @@ onBeforeUnmount(() => {
   color: #b91c1c;
   font-size: 12px;
   margin-top: 10px;
+}
+
+.standings-fade-enter-active,
+.standings-fade-leave-active {
+  transition: opacity 200ms ease;
+}
+
+.standings-fade-enter-from,
+.standings-fade-leave-to {
+  opacity: 0;
 }
 
 @media (max-width: 960px) {
