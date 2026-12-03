@@ -229,6 +229,99 @@
 
         </aside>
 
+        <!-- POZIVANJE PRIJATELJA -->
+
+        <section
+          v-if="partyStore.isHost"
+          class="panel invite-panel"
+        >
+
+          <div class="invite-heading">
+
+            <h2>Pozovi prijatelje</h2>
+
+            <span class="invite-note">
+              Pozvani igrač dobije skočni
+              prozor s pozivom.
+            </span>
+
+          </div>
+
+          <p
+            v-if="!partyFriends.length"
+            class="waiting"
+          >
+            Još nemaš prijatelja na popisu.
+            Dodaj ih u sekciji Prijatelji.
+          </p>
+
+          <ul
+            v-else
+            class="invite-list"
+          >
+
+            <li
+              v-for="friend in partyFriends"
+              :key="friend.username"
+              class="invite-row"
+            >
+
+              <PlayerAvatar
+                :username="friend.username"
+                :avatar="appearanceFor(friend.username)?.avatar"
+                :frame="appearanceFor(friend.username)?.frame"
+                :size="36"
+              />
+
+              <div class="invite-meta">
+
+                <strong class="invite-name">
+                  {{ friend.username }}
+                </strong>
+
+                <span
+                  class="invite-presence"
+                  :class="presenceClass(friend)"
+                >
+                  <span class="dot" />
+                  {{ presenceLabel(friend) }}
+                </span>
+
+              </div>
+
+              <v-btn
+                v-if="canInvite(friend)"
+                size="small"
+                color="#facc15"
+                elevation="0"
+                class="invite-button"
+                :loading="inviting === friend.username"
+                @click="inviteFriend(friend)"
+              >
+                Pozovi
+              </v-btn>
+
+              <span
+                v-else-if="inviteChip(friend)"
+                class="invite-chip"
+                :class="'chip-' + inviteChipTone(friend)"
+              >
+                {{ inviteChip(friend) }}
+              </span>
+
+            </li>
+
+          </ul>
+
+          <p
+            v-if="inviteError"
+            class="error-text"
+          >
+            {{ inviteError }}
+          </p>
+
+        </section>
+
       </div>
 
       <!-- ODBROJAVANJE -->
@@ -366,6 +459,17 @@ import PartyResultsPanel
 import PartyLiveStandings
   from '@/components/party/PartyLiveStandings.vue'
 
+import PlayerAvatar
+  from '@/components/players/PlayerAvatar.vue'
+
+import { usePlayerAppearances }
+  from '@/composables/usePlayerAppearances'
+
+import {
+  getPartyFriends,
+  invitePartyFriend,
+} from '@/services/partyService'
+
 const route = useRoute()
 const router = useRouter()
 
@@ -444,6 +548,164 @@ const correctAnswerLabel = computed(() => {
 
   return accepted.slice(0, 2).join(' / ')
 })
+
+// =====================================
+// POZIVANJE PRIJATELJA
+// =====================================
+
+const partyFriends = ref([])
+
+const inviting = ref('')
+const inviteError = ref('')
+
+const { appearanceFor } = usePlayerAppearances(
+  () => partyFriends.value
+)
+
+let inviteTimer = null
+
+async function loadPartyFriends() {
+
+  if (
+    !partyStore.isHost ||
+    !partyStore.isLobby ||
+    !partyStore.partyId
+  ) {
+    return
+  }
+
+  try {
+
+    partyFriends.value =
+      await getPartyFriends(partyStore.partyId)
+
+  } catch (error) {
+
+    console.warn('[Party]', error)
+  }
+}
+
+function startInvitePolling() {
+
+  stopInvitePolling()
+
+  void loadPartyFriends()
+
+  inviteTimer = window.setInterval(() => {
+
+    if (document.visibilityState === 'visible') {
+      void loadPartyFriends()
+    }
+
+  }, 4000)
+}
+
+function stopInvitePolling() {
+
+  if (inviteTimer !== null) {
+    window.clearInterval(inviteTimer)
+    inviteTimer = null
+  }
+}
+
+function presenceLabel(friend) {
+
+  if (friend.activity === 'game') return 'U igri'
+  if (friend.inParty) return 'U partyju'
+
+  return friend.online ? 'Online' : 'Offline'
+}
+
+function presenceClass(friend) {
+
+  if (friend.activity === 'game' || friend.inParty) {
+    return 'is-busy'
+  }
+
+  return friend.online ? 'is-online' : 'is-offline'
+}
+
+function canInvite(friend) {
+
+  return friend.online &&
+    !friend.inParty &&
+    friend.activity !== 'game' &&
+    friend.inviteStatus !== 'pending' &&
+    friend.inviteStatus !== 'accepted'
+}
+
+function inviteChip(friend) {
+
+  if (!canInvite(friend)) {
+
+    if (friend.inviteStatus === 'pending') return 'Pozvan'
+    if (friend.inviteStatus === 'accepted') return 'Prihvatio'
+    if (friend.inviteStatus === 'declined') return 'Odbio'
+
+    if (friend.activity === 'game') return 'U igri'
+    if (friend.inParty) return 'U partyju'
+
+    return 'Offline'
+  }
+
+  return ''
+}
+
+function inviteChipTone(friend) {
+
+  if (friend.inviteStatus === 'accepted') return 'ok'
+  if (friend.inviteStatus === 'declined') return 'bad'
+
+  return 'muted'
+}
+
+async function inviteFriend(friend) {
+
+  if (inviting.value) return
+
+  inviting.value = friend.username
+  inviteError.value = ''
+
+  try {
+
+    await invitePartyFriend(
+      partyStore.partyId,
+      friend.username
+    )
+
+    friend.inviteStatus = 'pending'
+
+    await loadPartyFriends()
+
+  } catch (error) {
+
+    inviteError.value =
+      error.message || 'Poziv nije poslan.'
+
+  } finally {
+
+    inviting.value = ''
+  }
+}
+
+watch(
+  () => [
+    partyStore.partyId,
+    partyStore.isHost,
+    partyStore.isLobby,
+  ],
+  () => {
+
+    if (partyStore.isHost && partyStore.isLobby) {
+      startInvitePolling()
+      return
+    }
+
+    stopInvitePolling()
+    partyFriends.value = []
+  },
+  { immediate: true }
+)
 
 // =====================================
 // ULAZ U SOBU
@@ -568,6 +830,8 @@ async function leaveRoom() {
 }
 
 onBeforeUnmount(() => {
+
+  stopInvitePolling()
 
   if (partyStore.isLobby) {
     void partyStore.leave()
@@ -783,6 +1047,132 @@ onBeforeUnmount(() => {
   margin: 0;
   text-align: right;
   font-weight: 600;
+}
+
+/* POZIVANJE PRIJATELJA */
+
+.invite-panel {
+  grid-column: 1 / -1;
+}
+
+.invite-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.invite-heading h2 {
+  margin-bottom: 0;
+}
+
+.invite-note {
+  color: #8a8778;
+  font-size: 11px;
+}
+
+.invite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 9px 12px;
+
+  background: #f4f1e7;
+  border-radius: 10px;
+}
+
+.invite-meta {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.invite-name {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invite-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: #8a8778;
+  font-size: 11px;
+}
+
+.invite-presence .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b3b0a4;
+}
+
+.invite-presence.is-online {
+  color: #15803d;
+}
+
+.invite-presence.is-online .dot {
+  background: #22c55e;
+}
+
+.invite-presence.is-busy {
+  color: #a16207;
+}
+
+.invite-presence.is-busy .dot {
+  background: #facc15;
+}
+
+.invite-button {
+  color: #181818 !important;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.invite-chip {
+  flex-shrink: 0;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+
+  padding: 4px 9px;
+  border-radius: 20px;
+
+  background: #e7e4d8;
+  color: #6b6a63;
+}
+
+.invite-chip.chip-ok {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.invite-chip.chip-bad {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 /* ODBROJAVANJE */
