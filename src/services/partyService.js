@@ -72,6 +72,66 @@ export async function leaveParty(partyId) {
 }
 
 // =========================================
+// POZIVI PRIJATELJA
+// =========================================
+
+export async function getPartyFriends(partyId) {
+
+  const data = await request(
+    'party_friends_overview',
+    { p_party_id: partyId }
+  )
+
+  return (data || []).map(row => ({
+
+    username: row.username,
+
+    online: Boolean(row.online),
+    activity: row.activity || 'idle',
+    inParty: Boolean(row.in_party),
+
+    inviteId: row.invite_id || null,
+    inviteStatus: row.invite_status || '',
+  }))
+}
+
+export async function invitePartyFriend(
+  partyId,
+  username
+) {
+
+  return request('party_invite', {
+    p_party_id: partyId,
+    p_username: username,
+  })
+}
+
+export async function listPartyInvites() {
+
+  const data = await request('list_party_invites')
+
+  return (data || []).map(row => ({
+
+    id: row.id,
+    code: row.code,
+    hostUsername: row.host_username,
+    questionCount: Number(row.question_count) || 0,
+    createdAt: row.created_at,
+  }))
+}
+
+export async function respondPartyInvite(
+  inviteId,
+  accept
+) {
+
+  return request('party_invite_respond', {
+    p_invite_id: inviteId,
+    p_accept: accept,
+  })
+}
+
+// =========================================
 // STANJE I ODGOVORI
 // =========================================
 
