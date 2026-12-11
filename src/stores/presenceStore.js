@@ -46,24 +46,10 @@ export const usePresenceStore = defineStore(
       }
     }
 
-    function setActivity(next) {
-
-      const clean = ['game', 'party'].includes(next)
-        ? next
-        : 'idle'
-
-      if (clean === activity.value) return
-
-      activity.value = clean
-
+    function start(next = 'idle') {
+      if (!canPing.value) return
+      activity.value = next
       void ping()
-    }
-
-    // =====================================
-    // TIMER
-    // =====================================
-
-    function start() {
 
       if (started.value) return
 
@@ -86,6 +72,7 @@ export const usePresenceStore = defineStore(
       }
 
       started.value = false
+      activity.value = 'idle'
     }
 
     return {
@@ -94,7 +81,6 @@ export const usePresenceStore = defineStore(
       canPing,
 
       ping,
-      setActivity,
       start,
       stop,
 

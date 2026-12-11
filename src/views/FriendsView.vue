@@ -185,6 +185,9 @@
                   class="friend-name"
                 >
                   {{ friend.username }}
+                  <small class="friend-status" :class="{ online: friend.online }">
+                    ● {{ presenceLabel(friend) }}
+                  </small>
                 </router-link>
 
                 <v-btn
@@ -348,7 +351,7 @@
 <script setup>
 import {
   ref,
-  onMounted,
+  watch,
   onBeforeUnmount,
 } from 'vue'
 
@@ -358,6 +361,8 @@ import { useFriendStore } from '@/stores/friendStore'
 import {
   searchPlayers,
 } from '@/services/friendService'
+
+import { getFriendsOverview, presenceLabel } from '@/services/presenceService'
 
 const authStore = useAuthStore()
 const friendStore = useFriendStore()
@@ -530,12 +535,31 @@ function scheduleSearch() {
   }, 350)
 }
 
-onMounted(() => {
-
-  if (!friendStore.canLoad) return
-
-  void friendStore.loadAll()
-})
+watch(() => friendStore.canLoad ? authStore.userId : null, (id, _, cleanup) => {
+  if (!id) return
+  let active = true
+  let pending = false
+  async function refresh() {
+    if (!active || pending || document.hidden) return
+    pending = true
+    try {
+      const overview = await getFriendsOverview()
+      if (active) friendStore.friends = overview
+    } catch (error) {
+      console.warn('[Friends]', error)
+    } finally {
+      pending = false
+    }
+  }
+  void friendStore.loadAll().then(refresh)
+  const timer = window.setInterval(refresh, 15000)
+  document.addEventListener('visibilitychange', refresh)
+  cleanup(() => {
+    active = false
+    window.clearInterval(timer)
+    document.removeEventListener('visibilitychange', refresh)
+  })
+}, { immediate: true })
 
 onBeforeUnmount(() => {
 
@@ -546,6 +570,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.friend-status { display: block; font-size: 12px; color: #706e65; }
+.friend-status.online { color: #166534; }
 .friends-page {
   max-width: 1000px;
   margin: 0 auto;

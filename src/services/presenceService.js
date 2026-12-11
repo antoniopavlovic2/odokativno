@@ -52,3 +52,11 @@ export async function getFriendsOverview() {
     inParty: Boolean(row.in_party),
   }))
 }
+
+export function presenceLabel(friend) {
+  if (friend.online == null) return 'Status nedostupan'
+  if (!friend.online) return 'Offline'
+  if (friend.activity === 'game') return 'U igri'
+  if (friend.inParty || friend.activity === 'party') return 'U partyju'
+  return 'Online'
+}

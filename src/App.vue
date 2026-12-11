@@ -23,6 +23,7 @@
     />
 
     <RewardNotificationsHost />
+    <PartyInviteToast v-if="receiveInvites" :key="playerId" />
 
     <!-- Pravila igre -->
     <v-dialog v-model="rules" max-width="480">
@@ -118,12 +119,57 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { usePartyInviteStore } from '@/stores/partyInviteStore'
+import { usePresenceStore } from '@/stores/presenceStore'
+import { usePartyStore } from '@/stores/partyStore'
+import PartyInviteToast from '@/components/party/PartyInviteToast.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 
 import RewardNotificationsHost
   from '@/components/rewards/RewardNotificationsHost.vue'
+
+const route = useRoute()
+const auth = useAuthStore()
+const presence = usePresenceStore()
+const invites = usePartyInviteStore()
+const party = usePartyStore()
+const playerId = computed(() => presence.canPing ? auth.userId : null)
+const activity = computed(() => {
+  if (route.name === 'game') return 'game'
+  if (route.name === 'party-room' && party.party && !party.isFinished) return 'party'
+  return 'idle'
+})
+const receiveInvites = computed(() =>
+  Boolean(playerId.value) && route.name !== 'game' &&
+  (route.name !== 'party-room' || party.isFinished)
+)
+
+watch(playerId, () => party.reset(), { flush: 'sync' })
+watch([playerId, activity], ([id, next]) => {
+  if (!id) return presence.stop()
+  presence.start(next)
+}, { immediate: true })
+
+watch([playerId, receiveInvites], ([, allowed]) => {
+  invites.reset()
+  if (allowed) invites.start()
+}, { immediate: true })
+
+function refreshSession() {
+  if (document.hidden || !playerId.value) return
+  void presence.ping()
+  if (receiveInvites.value) void invites.load()
+}
+document.addEventListener('visibilitychange', refreshSession)
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', refreshSession)
+  presence.stop()
+  invites.reset()
+})
 
 const rules = ref(false)
 const statistics = ref(false)

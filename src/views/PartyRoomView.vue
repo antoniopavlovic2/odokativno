@@ -1,34 +1,24 @@
 <template>
-
-  <v-container class="room-page">
-
+  <div class="wrap">
     <!-- UČITAVANJE -->
 
     <section
-      v-if="partyStore.loading && !partyStore.party"
-      class="state-card"
+      v-if="
+        transitioning ||
+        !authStore.initialized ||
+        (partyStore.loading && !partyStore.party)
+      "
+      class="card center"
     >
-
-      <v-progress-circular
-        indeterminate
-        color="primary"
-        size="42"
-      />
+      <v-progress-circular indeterminate color="primary" size="42" />
 
       <h2>Ulazim u party…</h2>
-
     </section>
 
     <!-- GREŠKA -->
 
-    <section
-      v-else-if="!partyStore.party"
-      class="state-card"
-    >
-
-      <v-icon size="42" color="error">
-        mdi-alert-circle-outline
-      </v-icon>
+    <section v-else-if="!partyStore.party" class="card center">
+      <v-icon size="42" color="error">mdi-alert-circle-outline</v-icon>
 
       <h2>Party nije dostupan.</h2>
 
@@ -36,8 +26,7 @@
         {{ partyStore.errorMessage }}
       </p>
 
-      <div class="state-actions">
-
+      <div class="row">
         <v-btn
           color="primary"
           elevation="0"
@@ -47,358 +36,251 @@
           Pokušaj ponovno
         </v-btn>
 
-        <v-btn
-          variant="outlined"
-          to="/party"
-        >
-          Natrag na party
-        </v-btn>
-
+        <v-btn variant="outlined" to="/party">Natrag na party</v-btn>
       </div>
-
     </section>
 
     <template v-else>
-
-      <!-- ZAGLAVLJE -->
-
-      <header class="room-header">
-
-        <div>
-
-          <div class="eyebrow">
-            ODOKATIVNO. / PARTY
+      <p v-if="partyStore.errorMessage" class="error-text" role="alert">
+        {{ partyStore.errorMessage }}
+      </p>
+      <template v-if="partyStore.isLobby">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">PARTY / ČEKAONICA</div>
+            <h1>Ekipa na okupu.</h1>
+            <p>Podijeli kod ili pozovi prijatelje. Domaćin pokreće igru.</p>
           </div>
-
-          <h1>
-            {{ heading }}
-          </h1>
-
-          <p class="room-subtitle">
-            {{ partyStore.players.length }}
-            {{ partyStore.players.length === 1
-              ? 'igrač'
-              : 'igrača' }}
-            · {{ questionCount }} pitanja
-          </p>
-
+          <div class="big" aria-hidden="true">
+            {{ partyStore.players.length }}+
+          </div>
         </div>
-
-        <div
-          v-if="partyStore.isLobby"
-          class="code-box"
-        >
-
-          <span class="code-label">
-            Kod partyja
-          </span>
-
-          <strong class="code-value">
-            {{ partyStore.code }}
-          </strong>
-
-          <v-btn
-            size="small"
-            variant="outlined"
-            prepend-icon="mdi-content-copy"
-            class="copy-button"
-            @click="copyInvite"
-          >
-            {{ copied ? 'Kopirano' : 'Kopiraj poziv' }}
-          </v-btn>
-
-        </div>
-
-      </header>
-
-      <!-- LOBBY -->
-
-      <div
-        v-if="partyStore.isLobby"
-        class="lobby-grid"
-      >
-
-        <section class="panel">
-
-          <h2>U sobi</h2>
-
-          <ul class="lobby-players">
-
-            <li
-              v-for="player in partyStore.players"
-              :key="player.userId"
-              :class="{
-                'is-me':
-                  player.username === authStore.username
-              }"
-            >
-
-              <v-icon size="16">
-                {{ player.isHost
-                  ? 'mdi-crown-outline'
-                  : 'mdi-account-outline' }}
-              </v-icon>
-
-              <span>
-                {{ player.username }}
-              </span>
-
-              <small v-if="player.isHost">
-                domaćin
-              </small>
-
-              <small
-                v-if="player.username === authStore.username"
-                class="me-label"
+        <div class="grid">
+          <div>
+            <div class="card dark">
+              <div class="codehead">
+                <div>
+                  <div class="eyebrow">Kod sobe</div>
+                  <div class="code">{{ partyStore.code }}</div>
+                </div>
+                <span class="pill">● Soba otvorena</span>
+              </div>
+              <div class="row">
+                <button @click="copyInvite(false)" class="btn">
+                  Kopiraj poziv
+                </button>
+                <button @click="copyInvite(true)" class="btn ghost">
+                  Kopiraj kod
+                </button>
+              </div>
+              <p class="muted" aria-live="polite">
+                {{ copyStatus || 'Pošalji kod prijateljima.' }}
+              </p>
+            </div>
+            <div class="spacer"></div>
+            <div class="card">
+              <h2>
+                Igrači u sobi
+                <span class="pill">{{ partyStore.players.length }}</span>
+              </h2>
+              <div class="players">
+                <article
+                  class="player"
+                  v-for="player in partyStore.players"
+                  :key="player.userId || player.username"
+                >
+                  <PlayerBanner
+                    v-if="appearanceFor(player.username)?.banner"
+                    class="banner"
+                    :banner="appearanceFor(player.username).banner"
+                  />
+                  <div v-else class="banner"></div>
+                  <div class="player-info">
+                    <PlayerAvatar
+                      class="portrait"
+                      :username="player.username"
+                      :avatar="appearanceFor(player.username)?.avatar"
+                      :frame="appearanceFor(player.username)?.frame"
+                      :size="44"
+                    />
+                    <div>
+                      <strong>{{ player.username }}</strong>
+                      <small>
+                        {{ player.isHost ? '♛ Domaćin' : 'U sobi'
+                        }}{{
+                          player.username === authStore.username ? ' · ti' : ''
+                        }}
+                      </small>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <button
+                class="btn full"
+                v-if="partyStore.isHost"
+                @click="startGame"
+                :disabled="partyStore.starting"
               >
-                ti
-              </small>
-
-            </li>
-
-          </ul>
-
-          <v-btn
-            v-if="partyStore.isHost"
-            block
-            color="#facc15"
-            elevation="0"
-            height="50"
-            class="start-button"
-            :loading="partyStore.starting"
-            @click="startGame"
-          >
-            Započni igru
-          </v-btn>
-
-          <p
-            v-else
-            class="waiting"
-          >
-            Čekamo da domaćin započne igru.
-          </p>
-
-          <p
-            v-if="partyStore.errorMessage"
-            class="error-text"
-          >
-            {{ partyStore.errorMessage }}
-          </p>
-
-        </section>
-
-        <aside class="panel panel-info">
-
-          <h2>Postavke</h2>
-
-          <dl class="settings">
-
-            <div>
-              <dt>Pitanja</dt>
-              <dd>{{ questionCount }}</dd>
+                Započni igru →
+              </button>
+              <p class="muted">
+                {{
+                  partyStore.isHost
+                    ? 'Ti si domaćin. Pokreni igru kad je ekipa spremna.'
+                    : 'Čekaš da domaćin pokrene igru.'
+                }}
+              </p>
             </div>
-
-            <div>
-              <dt>Kategorije</dt>
-              <dd>
-                {{ (partyStore.party?.categories || [])
-                  .join(', ') || 'Sve kategorije' }}
-              </dd>
-            </div>
-
-            <div>
-              <dt>Pregled pitanja</dt>
-              <dd>5 sekundi</dd>
-            </div>
-
-            <div>
-              <dt>Odgovor</dt>
-              <dd>20 sekundi</dd>
-            </div>
-
-          </dl>
-
-          <v-btn
-            variant="text"
-            prepend-icon="mdi-exit-to-app"
-            class="leave-button"
-            @click="leaveRoom"
-          >
-            Napusti party
-          </v-btn>
-
-        </aside>
-
-        <!-- POZIVANJE PRIJATELJA -->
-
-        <section
-          v-if="partyStore.isHost"
-          class="panel invite-panel"
-        >
-
-          <div class="invite-heading">
-
-            <h2>Pozovi prijatelje</h2>
-
-            <span class="invite-note">
-              Pozvani igrač dobije skočni
-              prozor s pozivom.
-            </span>
-
           </div>
-
-          <p
-            v-if="!partyFriends.length"
-            class="waiting"
-          >
-            Još nemaš prijatelja na popisu.
-            Dodaj ih u sekciji Prijatelji.
-          </p>
-
-          <ul
-            v-else
-            class="invite-list"
-          >
-
-            <li
-              v-for="friend in partyFriends"
-              :key="friend.username"
-              class="invite-row"
+          <aside>
+            <div class="card">
+              <h2>Postavke</h2>
+              <div class="settings">
+                <div>
+                  <span>Pitanja</span>
+                  <strong>{{ questionCount }}</strong>
+                </div>
+                <div>
+                  <span>Kategorije</span>
+                  <strong>
+                    {{
+                      partyStore.party.categories?.join(', ') ||
+                      'Sve kategorije'
+                    }}
+                  </strong>
+                </div>
+                <div>
+                  <span>Pregled</span>
+                  <strong>5 sekundi</strong>
+                </div>
+                <div>
+                  <span>Odgovor</span>
+                  <strong>20 sekundi</strong>
+                </div>
+                <div>
+                  <span>Način</span>
+                  <strong>Za prijatelje</strong>
+                </div>
+              </div>
+              <button class="btn secondary full" @click="leaveRoom">
+                Napusti sobu
+              </button>
+            </div>
+            <div class="spacer"></div>
+            <div class="card" v-if="partyStore.isHost">
+              <h2>Pozovi prijatelje</h2>
+              <p class="muted">Dostupni prijatelji na jednom mjestu.</p>
+              <p v-if="friendsError" class="error-text" role="alert">
+                {{ friendsError }}
+              </p>
+              <p v-else-if="!partyFriends.length" class="muted">
+                <router-link to="/prijatelji">Dodaj prijatelje</router-link>
+                ili podijeli kod sobe.
+              </p>
+              <div
+                v-for="friend in partyFriends"
+                :key="friend.username"
+                class="friend"
+              >
+                <PlayerAvatar
+                  class="portrait"
+                  :username="friend.username"
+                  :avatar="appearanceFor(friend.username)?.avatar"
+                  :frame="appearanceFor(friend.username)?.frame"
+                  :size="36"
+                />
+                <div>
+                  <strong>{{ friend.username }}</strong>
+                  <small :class="{ offline: !friend.online }">
+                    ● {{ presenceLabel(friend)
+                    }}{{
+                      friend.inviteStatus === 'declined' ? ' · Odbio poziv' : ''
+                    }}
+                  </small>
+                </div>
+                <button
+                  class="btn secondary"
+                  :disabled="!!inviting || !canInvite(friend)"
+                  @click="inviteFriend(friend)"
+                >
+                  {{
+                    inviting === friend.username
+                      ? 'Šaljem…'
+                      : canInvite(friend)
+                      ? 'Pozovi'
+                      : inviteChip(friend)
+                  }}
+                </button>
+              </div>
+              <p v-if="inviteError" class="error-text" role="alert">
+                {{ inviteError }}
+              </p>
+            </div>
+          </aside>
+        </div>
+      </template>
+      <section v-else-if="partyStore.isCountdown" class="card dark center">
+        <h2>Igra počinje za</h2>
+        <strong class="countdown">{{ partyStore.remaining }}</strong>
+      </section>
+      <template v-else-if="partyStore.isPlaying">
+        <div class="game-top">
+          <div>
+            <div class="eyebrow">PARTY / IGRA</div>
+            <h2>Pitanje {{ partyStore.position }} / {{ questionCount }}</h2>
+          </div>
+          <div class="timer">{{ partyStore.remaining }} s</div>
+        </div>
+        <div class="progress">
+          <i
+            :style="{
+              width:
+                (100 * partyStore.position) / Math.max(1, questionCount) + '%',
+            }"
+          ></i>
+        </div>
+        <div class="spacer"></div>
+        <div class="grid">
+          <div class="card dark">
+            <span class="pill">{{ phaseLabel }}</span>
+            <PartyQuestionPanel
+              v-if="partyStore.question"
+              :question="partyStore.question"
+              :position="partyStore.position"
+              :phase="partyStore.phase"
+              :has-answered="partyStore.hasAnswered"
+              :my-answer="partyStore.myAnswer"
+              :submitting="partyStore.submitting"
+              @submit="submitAnswer"
+            />
+          </div>
+          <aside class="card">
+            <div class="eyebrow">TRENUTAČNI POREDAK</div>
+            <h2>Rezultati uživo</h2>
+            <p class="muted">
+              {{ partyStore.answeredCount }} /
+              {{ partyStore.players.length }} odgovorilo
+            </p>
+            <div
+              v-for="(player, index) in partyStore.players"
+              :key="player.userId || player.username"
+              class="score-row"
+              :class="{ mine: player.username === authStore.username }"
             >
-
+              <b>{{ player.place || index + 1 }}.</b>
               <PlayerAvatar
-                :username="friend.username"
-                :avatar="appearanceFor(friend.username)?.avatar"
-                :frame="appearanceFor(friend.username)?.frame"
+                class="portrait"
+                :username="player.username"
+                :avatar="appearanceFor(player.username)?.avatar"
+                :frame="appearanceFor(player.username)?.frame"
                 :size="36"
               />
-
-              <div class="invite-meta">
-
-                <strong class="invite-name">
-                  {{ friend.username }}
-                </strong>
-
-                <span
-                  class="invite-presence"
-                  :class="presenceClass(friend)"
-                >
-                  <span class="dot" />
-                  {{ presenceLabel(friend) }}
-                </span>
-
-              </div>
-
-              <v-btn
-                v-if="canInvite(friend)"
-                size="small"
-                color="#facc15"
-                elevation="0"
-                class="invite-button"
-                :loading="inviting === friend.username"
-                @click="inviteFriend(friend)"
-              >
-                Pozovi
-              </v-btn>
-
-              <span
-                v-else-if="inviteChip(friend)"
-                class="invite-chip"
-                :class="'chip-' + inviteChipTone(friend)"
-              >
-                {{ inviteChip(friend) }}
-              </span>
-
-            </li>
-
-          </ul>
-
-          <p
-            v-if="inviteError"
-            class="error-text"
-          >
-            {{ inviteError }}
-          </p>
-
-        </section>
-
-      </div>
-
-      <!-- ODBROJAVANJE -->
-
-      <section
-        v-else-if="partyStore.isCountdown"
-        class="countdown-card"
-      >
-
-        <span class="countdown-label">
-          Igra počinje za
-        </span>
-
-        <strong class="countdown-number">
-          {{ partyStore.remaining || 5 }}
-        </strong>
-
-        <span class="countdown-hint">
-          Pripremi se…
-        </span>
-
-      </section>
-
-      <!-- IGRA -->
-
-      <div
-        v-else-if="partyStore.isPlaying"
-        class="game-grid"
-      >
-
-        <div class="game-main">
-
-          <div class="game-status">
-
-            <span class="question-counter">
-              Pitanje {{ partyStore.position }}
-              / {{ questionCount }}
-            </span>
-
-            <span
-              class="timer"
-              :class="{
-                'timer-urgent': partyStore.remaining <= 5
-              }"
-            >
-              {{ partyStore.remaining }} s
-            </span>
-
-            <span class="phase-label">
-              {{ phaseLabel }}
-            </span>
-
-            <span class="answer-count">
-              {{ partyStore.answeredCount }}
-              / {{ partyStore.players.length }}
-              odgovorilo
-            </span>
-
-          </div>
-
-          <PartyQuestionPanel
-            v-if="partyStore.question"
-            :question="partyStore.question"
-            :position="partyStore.position"
-            :phase="partyStore.phase"
-            :has-answered="partyStore.hasAnswered"
-            :my-answer="partyStore.myAnswer"
-            :submitting="partyStore.submitting"
-            @submit="submitAnswer"
-          />
-
+              <strong>{{ player.username }}</strong>
+              <strong>{{ formatter.format(player.score) }}</strong>
+            </div>
+          </aside>
         </div>
-
-      </div>
-
-      <!-- REZULTATI -->
-
+      </template>
       <PartyResultsPanel
         v-else-if="partyStore.isFinished"
         :results="partyStore.results"
@@ -406,14 +288,12 @@
         :is-host="partyStore.isHost"
         :question-count="questionCount"
         @replay="replay"
-        @new-party="newParty"
-        @leave="leaveRoom"
+        @new-party="leaveRoom"
       />
 
       <!-- POREDAK IZMEĐU PITANJA -->
 
       <Transition name="standings-fade">
-
         <PartyLiveStandings
           v-if="showStandings"
           :key="partyStore.position"
@@ -425,47 +305,32 @@
           :correct-answer="correctAnswerLabel"
           :remaining="partyStore.remaining"
         />
-
       </Transition>
-
     </template>
-
-  </v-container>
-
+  </div>
 </template>
-
 <script setup>
-import {
-  ref,
-  computed,
-  watch,
-  onBeforeUnmount,
-} from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 
-import {
-  useRoute,
-  useRouter,
-} from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/authStore'
 import { usePartyStore } from '@/stores/partyStore'
 
-import PartyQuestionPanel
-  from '@/components/party/PartyQuestionPanel.vue'
+import PartyQuestionPanel from '@/components/party/PartyQuestionPanel.vue'
 
-import PartyResultsPanel
-  from '@/components/party/PartyResultsPanel.vue'
+import PartyResultsPanel from '@/components/party/PartyResultsPanel.vue'
 
-import PartyLiveStandings
-  from '@/components/party/PartyLiveStandings.vue'
+import PartyLiveStandings from '@/components/party/PartyLiveStandings.vue'
 
-import PlayerAvatar
-  from '@/components/players/PlayerAvatar.vue'
+import PlayerBanner from '@/components/players/PlayerBanner.vue'
+import { presenceLabel } from '@/services/presenceService'
+import PlayerAvatar from '@/components/players/PlayerAvatar.vue'
 
-import { usePlayerAppearances }
-  from '@/composables/usePlayerAppearances'
+import { usePlayerAppearances } from '@/composables/usePlayerAppearances'
 
 import {
+  createParty,
   getPartyFriends,
   invitePartyFriend,
 } from '@/services/partyService'
@@ -476,75 +341,50 @@ const router = useRouter()
 const authStore = useAuthStore()
 const partyStore = usePartyStore()
 
-const copied = ref(false)
+const transitioning = ref(false)
+const copyStatus = ref('')
+const friendsError = ref('')
 const openedFor = ref('')
 
 const formatter = new Intl.NumberFormat('hr-HR')
 
-const code = computed(() =>
-  String(route.params.code || '').toUpperCase()
+const code = computed(() => String(route.params.code || '').toUpperCase())
+
+const questionCount = computed(() => partyStore.questionCount)
+
+const phaseLabel = computed(
+  () =>
+    ({
+      review: 'Pregled pitanja',
+      answer: 'Vrijeme za odgovor',
+      reveal: 'Točan odgovor',
+    }[partyStore.phase] || '')
 )
-
-const questionCount = computed(() =>
-  partyStore.questionCount
-)
-
-const heading = computed(() => {
-
-  if (partyStore.isLobby) return 'Party je otvoren.'
-  if (partyStore.isCountdown) return 'Spremni?'
-  if (partyStore.isFinished) return 'Odlična igra.'
-
-  return 'Party u tijeku.'
-})
-
-const phaseLabel = computed(() => ({
-
-  review: 'Pregled pitanja',
-  answer: 'Vrijeme za odgovor',
-  reveal: 'Točan odgovor',
-
-}[partyStore.phase] || ''))
 
 // Animirani poredak prikazujemo samo u fazi
 // otkrivanja odgovora, a nestaje čim krene
 // sljedeće pitanje (pregled i odbrojavanje).
 
-const showStandings = computed(() =>
-
-  partyStore.phase === 'reveal' &&
-  partyStore.players.length > 0
-
+const showStandings = computed(
+  () => partyStore.phase === 'reveal' && partyStore.players.length > 0
 )
 
 const correctAnswerLabel = computed(() => {
-
   const question = partyStore.question
 
   if (!question) return ''
 
-  if (
-    question.type === 'choice' ||
-    question.type === 'odd'
-  ) {
-
+  if (question.type === 'choice' || question.type === 'odd') {
     return question.options?.[question.correct] || ''
   }
 
   if (question.type === 'range') {
+    const value = formatter.format(Number(question.answer) || 0)
 
-    const value = formatter.format(
-      Number(question.answer) || 0
-    )
-
-    return question.unit
-      ? value + ' ' + question.unit
-      : value
+    return question.unit ? value + ' ' + question.unit : value
   }
 
-  const accepted = Array.isArray(question.accepted)
-    ? question.accepted
-    : []
+  const accepted = Array.isArray(question.accepted) ? question.accepted : []
 
   return accepted.slice(0, 2).join(' / ')
 })
@@ -558,49 +398,49 @@ const partyFriends = ref([])
 const inviting = ref('')
 const inviteError = ref('')
 
-const { appearanceFor } = usePlayerAppearances(
-  () => partyFriends.value
+const { appearanceFor } = usePlayerAppearances(() =>
+  partyStore.isFinished ? [] : [...partyFriends.value, ...partyStore.players]
 )
 
 let inviteTimer = null
+let friendRequest = 0
+let loadingFriends = false
 
 async function loadPartyFriends() {
-
-  if (
-    !partyStore.isHost ||
-    !partyStore.isLobby ||
-    !partyStore.partyId
-  ) {
+  if (!partyStore.isHost || !partyStore.isLobby || !partyStore.partyId) {
     return
   }
 
+  loadingFriends = true
+  const request = ++friendRequest
   try {
-
-    partyFriends.value =
-      await getPartyFriends(partyStore.partyId)
-
-  } catch (error) {
-
-    console.warn('[Party]', error)
+    const rows = await getPartyFriends(partyStore.partyId)
+    if (request !== friendRequest) return
+    partyFriends.value = rows
+    friendsError.value = ''
+  } catch {
+    if (request === friendRequest)
+      friendsError.value = 'Popis prijatelja trenutno nije dostupan.'
+  } finally {
+    if (request === friendRequest) loadingFriends = false
   }
 }
 
 function startInvitePolling() {
-
   stopInvitePolling()
 
   void loadPartyFriends()
 
   inviteTimer = window.setInterval(() => {
-
-    if (document.visibilityState === 'visible') {
+    if (!loadingFriends && document.visibilityState === 'visible') {
       void loadPartyFriends()
     }
-
   }, 4000)
 }
 
 function stopInvitePolling() {
+  friendRequest++
+  loadingFriends = false
 
   if (inviteTimer !== null) {
     window.clearInterval(inviteTimer)
@@ -608,94 +448,45 @@ function stopInvitePolling() {
   }
 }
 
-function presenceLabel(friend) {
-
-  if (friend.activity === 'game') return 'U igri'
-  if (friend.inParty) return 'U partyju'
-
-  return friend.online ? 'Online' : 'Offline'
-}
-
-function presenceClass(friend) {
-
-  if (friend.activity === 'game' || friend.inParty) {
-    return 'is-busy'
-  }
-
-  return friend.online ? 'is-online' : 'is-offline'
-}
-
 function canInvite(friend) {
-
-  return friend.online &&
+  return (
+    friend.online &&
     !friend.inParty &&
-    friend.activity !== 'game' &&
-    friend.inviteStatus !== 'pending' &&
-    friend.inviteStatus !== 'accepted'
+    !['game', 'party'].includes(friend.activity) &&
+    !['pending', 'accepted'].includes(friend.inviteStatus)
+  )
 }
 
 function inviteChip(friend) {
-
-  if (!canInvite(friend)) {
-
-    if (friend.inviteStatus === 'pending') return 'Pozvan'
-    if (friend.inviteStatus === 'accepted') return 'Prihvatio'
-    if (friend.inviteStatus === 'declined') return 'Odbio'
-
-    if (friend.activity === 'game') return 'U igri'
-    if (friend.inParty) return 'U partyju'
-
-    return 'Offline'
-  }
-
-  return ''
-}
-
-function inviteChipTone(friend) {
-
-  if (friend.inviteStatus === 'accepted') return 'ok'
-  if (friend.inviteStatus === 'declined') return 'bad'
-
-  return 'muted'
+  if (friend.inviteStatus === 'pending') return 'Pozvan'
+  if (friend.inviteStatus === 'accepted') return 'Prihvatio'
+  return presenceLabel(friend)
 }
 
 async function inviteFriend(friend) {
-
-  if (inviting.value) return
+  if (inviting.value || !canInvite(friend)) return
 
   inviting.value = friend.username
   inviteError.value = ''
 
   try {
-
-    await invitePartyFriend(
-      partyStore.partyId,
-      friend.username
-    )
+    const id = partyStore.partyId
+    await invitePartyFriend(id, friend.username)
+    if (partyStore.partyId !== id || !partyStore.isLobby) return
 
     friend.inviteStatus = 'pending'
 
     await loadPartyFriends()
-
   } catch (error) {
-
-    inviteError.value =
-      error.message || 'Poziv nije poslan.'
-
+    inviteError.value = error.message || 'Poziv nije poslan.'
   } finally {
-
     inviting.value = ''
   }
 }
 
 watch(
-  () => [
-    partyStore.partyId,
-    partyStore.isHost,
-    partyStore.isLobby,
-  ],
+  () => [partyStore.partyId, partyStore.isHost, partyStore.isLobby],
   () => {
-
     if (partyStore.isHost && partyStore.isLobby) {
       startInvitePolling()
       return
@@ -714,19 +505,19 @@ watch(
 watch(
   () => [
     authStore.initialized,
+    authStore.isRecovery,
+    authStore.isAuthenticated,
     authStore.userId,
     code.value,
   ],
   () => {
-
-    if (!authStore.initialized) return
+    if (!authStore.initialized || !code.value) return
 
     if (
       !authStore.isAuthenticated ||
       authStore.user?.is_anonymous ||
       authStore.isRecovery
     ) {
-
       router.replace({ name: 'login' })
       return
     }
@@ -735,7 +526,11 @@ watch(
 
     if (openedFor.value === key) return
 
+    transitioning.value = false
     openedFor.value = key
+    copyStatus.value = ''
+    inviteError.value = ''
+    friendsError.value = ''
 
     void partyStore.open(code.value)
   },
@@ -747,553 +542,77 @@ watch(
 // =====================================
 
 async function retry() {
-
   openedFor.value = ''
 
   await partyStore.open(code.value)
 }
 
 async function startGame() {
-
   await partyStore.start()
 }
 
 async function submitAnswer(answer) {
-
   await partyStore.submit(answer)
 }
 
-async function copyInvite() {
-
-  const url =
-    window.location.origin + '/party/' + partyStore.code
-
+async function copyInvite(onlyCode) {
+  const url = new URL(
+    router.resolve({
+      name: 'party-room',
+      params: { code: partyStore.code },
+    }).href,
+    window.location.href
+  )
+  const text = onlyCode
+    ? partyStore.code
+    : 'Pridruži mi se u partyju na Odokativno! Kod: ' +
+      partyStore.code +
+      (url.protocol === 'file:' ? '' : ' — ' + url.href)
   try {
-
-    await navigator.clipboard.writeText(
-      'Pridruži mi se u partyju na Odokativno! Kod: '
-        + partyStore.code + ' — ' + url
-    )
-
-    copied.value = true
-
-    window.setTimeout(() => {
-      copied.value = false
-    }, 2000)
-
+    await navigator.clipboard.writeText(text)
+    copyStatus.value = onlyCode ? 'Kod kopiran!' : 'Poziv kopiran!'
   } catch {
-
-    copied.value = false
+    copyStatus.value = text
   }
 }
 
 async function replay() {
-
-  const categories = [
-    ...(partyStore.party?.categories || []),
-  ]
+  if (transitioning.value) return
+  transitioning.value = true
+  const categories = [...(partyStore.party?.categories || [])]
 
   const count = questionCount.value
 
   await partyStore.leave()
 
   try {
-
-    const created = await partyStore.create(
-      categories,
-      count
-    )
+    const created = await createParty(categories, count)
 
     router.replace({
       name: 'party-room',
       params: { code: created.code },
     })
-
   } catch {
-
     router.push({ name: 'party' })
   }
 }
 
-async function newParty() {
-
-  await partyStore.leave()
-
-  router.push({ name: 'party' })
-}
-
 async function leaveRoom() {
-
+  if (transitioning.value) return
+  transitioning.value = true
   await partyStore.leave()
 
   router.push({ name: 'party' })
 }
 
 onBeforeUnmount(() => {
-
   stopInvitePolling()
 
   if (partyStore.isLobby) {
     void partyStore.leave()
   } else {
-    partyStore.stop()
+    partyStore.reset()
   }
 })
 </script>
-
-<style scoped>
-.room-page {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding-top: 36px;
-  padding-bottom: 64px;
-}
-
-.state-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-  background: #fffdf6;
-  border: 1px solid #d8d5ca;
-  border-radius: 14px;
-  padding: 44px 24px;
-}
-
-.state-card h2 {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.state-card p {
-  color: #66645d;
-  font-size: 14px;
-  max-width: 440px;
-}
-
-.state-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* ZAGLAVLJE */
-
-.room-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-bottom: 24px;
-}
-
-.eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #66645d;
-  margin-bottom: 8px;
-}
-
-.room-header h1 {
-  font-size: clamp(30px, 5vw, 46px);
-  font-weight: 700;
-  letter-spacing: -1.6px;
-  line-height: 1.1;
-}
-
-.room-subtitle {
-  color: #66645d;
-  font-size: 13px;
-  margin-top: 8px;
-}
-
-.code-box {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: #181818;
-  color: #fffdf6;
-  border-radius: 14px;
-  padding: 14px 18px;
-}
-
-.code-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: #b9b6ac;
-}
-
-.code-value {
-  font-size: 24px;
-  letter-spacing: 4px;
-  color: #facc15;
-}
-
-.copy-button {
-  margin-top: 6px;
-  color: #fffdf6 !important;
-  border-color: #555 !important;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-/* LOBBY */
-
-.lobby-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.panel {
-  background: #fffdf6;
-  border: 1px solid #d8d5ca;
-  border-radius: 16px;
-  padding: 24px;
-  min-width: 0;
-}
-
-.panel h2 {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 14px;
-}
-
-.lobby-players {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  margin: 0 0 20px;
-  padding: 0;
-}
-
-.lobby-players li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #f4f1e7;
-  font-size: 14px;
-}
-
-.lobby-players li.is-me {
-  outline: 1.5px solid #d4a72c;
-}
-
-.lobby-players small {
-  margin-left: auto;
-  color: #8a8778;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
-
-.me-label {
-  background: #181818;
-  color: #facc15 !important;
-  padding: 2px 7px;
-  border-radius: 20px;
-}
-
-.start-button {
-  color: #181818 !important;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  border-radius: 10px;
-}
-
-.waiting {
-  color: #66645d;
-  font-size: 13px;
-}
-
-.leave-button {
-  text-transform: none;
-  letter-spacing: 0;
-  color: #66645d !important;
-}
-
-.settings {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0 0 18px;
-}
-
-.settings div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.settings dt {
-  color: #66645d;
-}
-
-.settings dd {
-  margin: 0;
-  text-align: right;
-  font-weight: 600;
-}
-
-/* POZIVANJE PRIJATELJA */
-
-.invite-panel {
-  grid-column: 1 / -1;
-}
-
-.invite-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.invite-heading h2 {
-  margin-bottom: 0;
-}
-
-.invite-note {
-  color: #8a8778;
-  font-size: 11px;
-}
-
-.invite-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.invite-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 9px 12px;
-
-  background: #f4f1e7;
-  border-radius: 10px;
-}
-
-.invite-meta {
-  flex: 1;
-  min-width: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.invite-name {
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.invite-presence {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-
-  color: #8a8778;
-  font-size: 11px;
-}
-
-.invite-presence .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #b3b0a4;
-}
-
-.invite-presence.is-online {
-  color: #15803d;
-}
-
-.invite-presence.is-online .dot {
-  background: #22c55e;
-}
-
-.invite-presence.is-busy {
-  color: #a16207;
-}
-
-.invite-presence.is-busy .dot {
-  background: #facc15;
-}
-
-.invite-button {
-  color: #181818 !important;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-
-.invite-chip {
-  flex-shrink: 0;
-
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-
-  padding: 4px 9px;
-  border-radius: 20px;
-
-  background: #e7e4d8;
-  color: #6b6a63;
-}
-
-.invite-chip.chip-ok {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.invite-chip.chip-bad {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-/* ODBROJAVANJE */
-
-.countdown-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: #181818;
-  color: #fffdf6;
-  border-radius: 20px;
-  padding: 56px 24px;
-}
-
-.countdown-label,
-.countdown-hint {
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: #b9b6ac;
-}
-
-.countdown-number {
-  color: #facc15;
-  font-size: clamp(96px, 22vw, 160px);
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* IGRA */
-
-.game-grid {
-  display: block;
-}
-
-.game-main {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  max-width: 860px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.game-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.question-counter {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: #66645d;
-}
-
-.phase-label {
-  font-size: 12px;
-  color: #66645d;
-}
-
-.timer {
-  background: #181818;
-  color: #facc15;
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 5px 12px;
-  border-radius: 20px;
-}
-
-.timer-urgent {
-  background: #b91c1c;
-  color: #fff;
-}
-
-.answer-count {
-  font-size: 11px;
-  color: #66645d;
-  font-variant-numeric: tabular-nums;
-}
-
-.error-text {
-  color: #b91c1c;
-  font-size: 12px;
-  margin-top: 10px;
-}
-
-.standings-fade-enter-active,
-.standings-fade-leave-active {
-  transition: opacity 200ms ease;
-}
-
-.standings-fade-enter-from,
-.standings-fade-leave-to {
-  opacity: 0;
-}
-
-@media (max-width: 960px) {
-  .lobby-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 599px) {
-  .room-page {
-    padding-top: 22px;
-  }
-
-  .panel {
-    padding: 18px;
-  }
-
-  .code-value {
-    font-size: 20px;
-  }
-}
-</style>
+<style scoped src="@/styles/party.css"></style>

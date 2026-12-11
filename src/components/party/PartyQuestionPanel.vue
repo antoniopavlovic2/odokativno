@@ -131,19 +131,19 @@
     <div class="actions">
 
       <v-btn
-        v-if="!locked"
+        v-if="!locked || submitting"
         class="confirm-button"
         color="#facc15"
         elevation="0"
         :loading="submitting"
-        :disabled="!canConfirm"
+        :disabled="!canConfirm || submitting"
         @click="confirm"
       >
         Potvrdi odgovor
       </v-btn>
 
       <div
-        v-else
+        v-else-if="!isReveal"
         class="locked"
       >
 
@@ -421,7 +421,7 @@ function confirm() {
   background: #181818;
   color: #fffdf6;
   border-radius: 20px;
-  padding: 26px;
+  margin-top: 12px;
 }
 
 .question-header {
@@ -455,7 +455,7 @@ function confirm() {
 }
 
 h2 {
-  font-size: clamp(21px, 3vw, 28px);
+  font-size: clamp(25px, 4vw, 36px);
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.6px;
@@ -482,12 +482,12 @@ h2 {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 64px;
+  min-height: 76px;
   padding: 12px 14px;
 
-  background: #242424;
+  background: #292929;
   color: #fffdf6;
-  border: 2px solid #363636;
+  border: 2px solid #666;
   border-radius: 12px;
 
   font-size: 14px;
@@ -572,7 +572,7 @@ h2 {
 }
 
 .text-answer :deep(.v-field) {
-  background: #242424;
+  background: #292929;
   color: #fffdf6;
 }
 
@@ -597,6 +597,8 @@ h2 {
 }
 
 .confirm-button {
+  width: 100%;
+  min-height: 46px;
   color: #181818 !important;
   font-weight: 700;
   letter-spacing: 0;
@@ -618,7 +620,7 @@ h2 {
 .answer-reveal {
   margin-top: 20px;
   padding: 16px;
-  background: #242424;
+  background: #292929;
   border-radius: 12px;
 }
 
@@ -643,11 +645,7 @@ h2 {
   margin-top: 10px;
 }
 
-@media (max-width: 599px) {
-  .question-panel {
-    padding: 20px;
-    border-radius: 16px;
-  }
+@media (max-width: 760px) {
 
   .options {
     grid-template-columns: minmax(0, 1fr);

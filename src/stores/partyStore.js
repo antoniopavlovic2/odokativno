@@ -44,6 +44,8 @@ export const usePartyStore = defineStore(
     let tickTimer = null
     let offset = 0
     let requestId = 0
+    let roomVersion = 0
+    let refreshing = false
 
     // =====================================
     // IZRAČUNI
@@ -123,6 +125,7 @@ export const usePartyStore = defineStore(
 
       if (!partyId.value) return
 
+      refreshing = true
       const request = ++requestId
 
       try {
@@ -186,6 +189,7 @@ export const usePartyStore = defineStore(
 
         remaining.value = remainingFor(phaseEndsAt.value)
         errorMessage.value = ''
+        if (data.phase === 'finished') stopPolling()
 
       } catch (error) {
 
@@ -197,62 +201,31 @@ export const usePartyStore = defineStore(
             error.message ||
             'Party trenutno nije dostupan.'
         }
+      } finally {
+        if (request === requestId) refreshing = false
       }
     }
-
-    // =====================================
-    // ULAZ U SOBU
-    // =====================================
 
     async function open(roomCode) {
-
+      reset()
+      const version = roomVersion
       loading.value = true
-      errorMessage.value = ''
-
       try {
-
-        const joined = await partyService.joinParty(
-          roomCode
-        )
-
+        const joined = await partyService.joinParty(roomCode)
+        if (version !== roomVersion) return false
         partyId.value = joined.partyId
-
         await refresh()
-
-        startPolling()
-
+        if (version !== roomVersion) return false
+        if (phase.value !== 'finished') startPolling()
         return true
-
       } catch (error) {
-
-        errorMessage.value =
-          error.message ||
-          'Partyju se nije moguće pridružiti.'
-
+        if (version === roomVersion) {
+          errorMessage.value = error.message || 'Partyju se nije moguće pridružiti.'
+        }
         return false
-
       } finally {
-
-        loading.value = false
+        if (version === roomVersion) loading.value = false
       }
-    }
-
-    async function create(categories, count) {
-
-      errorMessage.value = ''
-
-      const created = await partyService.createParty(
-        categories,
-        count
-      )
-
-      partyId.value = created.partyId
-
-      await refresh()
-
-      startPolling()
-
-      return created
     }
 
     // =====================================
@@ -265,18 +238,20 @@ export const usePartyStore = defineStore(
         return false
       }
 
+      const version = roomVersion
       starting.value = true
 
       try {
 
         await partyService.startParty(partyId.value)
+        if (version !== roomVersion) return false
 
         await refresh()
 
         return true
 
       } catch (error) {
-
+        if (version !== roomVersion) return false
         errorMessage.value =
           error.message ||
           'Igru nije moguće započeti.'
@@ -285,7 +260,7 @@ export const usePartyStore = defineStore(
 
       } finally {
 
-        starting.value = false
+        if (version === roomVersion) starting.value = false
       }
     }
 
@@ -304,6 +279,8 @@ export const usePartyStore = defineStore(
         return false
       }
 
+      const version = roomVersion
+      const sentPosition = position.value
       submitting.value = true
       errorMessage.value = ''
 
@@ -316,6 +293,7 @@ export const usePartyStore = defineStore(
             answer
           )
 
+        if (version !== roomVersion || sentPosition !== position.value) return false
         myAnswer.value = answer
 
         if (!submitted.value.includes(position.value)) {
@@ -330,7 +308,7 @@ export const usePartyStore = defineStore(
         return result
 
       } catch (error) {
-
+        if (version !== roomVersion) return false
         errorMessage.value =
           error.message ||
           'Odgovor nije moguće poslati.'
@@ -341,7 +319,7 @@ export const usePartyStore = defineStore(
 
       } finally {
 
-        submitting.value = false
+        if (version === roomVersion) submitting.value = false
       }
     }
 
@@ -353,7 +331,7 @@ export const usePartyStore = defineStore(
 
       const id = partyId.value
 
-      stop()
+      reset()
 
       if (id) {
 
@@ -363,8 +341,6 @@ export const usePartyStore = defineStore(
           console.warn('[Party]', error)
         }
       }
-
-      reset()
     }
 
     // =====================================
@@ -376,7 +352,7 @@ export const usePartyStore = defineStore(
       stopPolling()
 
       pollTimer = window.setInterval(() => {
-        void refresh()
+        if (!refreshing) void refresh()
       }, POLL_INTERVAL)
 
       tickTimer = window.setInterval(() => {
@@ -406,6 +382,9 @@ export const usePartyStore = defineStore(
 
       stopPolling()
       requestId++
+      roomVersion++
+      refreshing = false
+      offset = 0
     }
 
     function reset() {
@@ -477,7 +456,6 @@ export const usePartyStore = defineStore(
       questionCount,
 
       open,
-      create,
       start,
       submit,
       refresh,

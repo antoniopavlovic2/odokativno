@@ -1,283 +1,179 @@
 <template>
-
-  <v-container class="party-page">
-
-    <!-- ZAGLAVLJE -->
-
-    <header class="page-heading">
-
-      <div class="eyebrow">
-        ODOKATIVNO. / PARTY
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">MULTIPLAYER / PARTY</div>
+        <h1>Okupi ekipu.</h1>
+        <p>
+          Četiri vrste pitanja. Jedan pobjednik. Napravi svoju partiju ili
+          upadni prijateljima.
+        </p>
       </div>
-
-      <h1>Party kviz.</h1>
-
-      <p>
-        Okupi ekipu, podijeli kod i igrajte
-        friendly kviz u stvarnom vremenu.
-      </p>
-
-    </header>
-
-    <!-- NEPRIJAVLJENI IGRAČ -->
-
-    <section
-      v-if="!canPlay && authStore.initialized"
-      class="state-card"
-    >
-
-      <v-icon size="44">
-        mdi-account-group-outline
-      </v-icon>
-
-      <h2>Party je dostupan prijavljenim igračima.</h2>
-
-      <p>
-        Prijavi se kako bi mogao kreirati sobu
-        ili se pridružiti prijateljima.
-      </p>
-
-      <v-btn
-        to="/prijava"
-        color="primary"
-        elevation="0"
-      >
-        Prijava
-      </v-btn>
-
+      <div class="big" aria-hidden="true">?!</div>
+    </div>
+    <section v-if="!authStore.initialized" class="card center">
+      Učitavanje…
     </section>
-
-    <template v-else>
-
-      <div class="party-grid">
-
-        <!-- KREIRANJE -->
-
-        <section class="panel panel-dark">
-
-          <div class="panel-heading">
-
-            <v-icon size="22">
-              mdi-plus-circle-outline
-            </v-icon>
-
-            <h2>Napravi party.</h2>
-
-          </div>
-
-          <p class="panel-text">
-            Ti odabireš kategorije i broj pitanja.
-            Ostali se pridružuju kodom.
-          </p>
-
-          <div class="field-block">
-
-            <span class="field-label">
-              Kategorije
-            </span>
-
-            <div class="chips">
-
-              <button
-                v-for="category in categories"
-                :key="category.category"
-                type="button"
-                class="chip"
-                :class="{
-                  'chip-active':
-                    selectedCategories.includes(
-                      category.category
-                    )
-                }"
-                @click="toggleCategory(category.category)"
-              >
-                {{ category.category }}
-
-                <span class="chip-count">
-                  {{ category.count }}
-                </span>
-
-              </button>
-
-            </div>
-
-            <p class="field-hint">
-              Ne odabereš li ništa, pitanja se
-              vuku iz svih kategorija.
-            </p>
-
-          </div>
-
-          <div class="field-block">
-
-            <div class="field-row">
-
-              <span class="field-label">
-                Broj pitanja
-              </span>
-
-              <strong class="field-value">
-                {{ questionCount }}
-              </strong>
-
-            </div>
-
-            <v-slider
-              v-model="questionCount"
-              :min="5"
-              :max="15"
-              :step="1"
-              color="#facc15"
-              track-color="#3d3d3d"
-              thumb-color="#facc15"
-              hide-details
-            />
-
-            <p class="field-hint">
-              Više pitanja nosi više XP-a i coina
-              na kraju partije.
-            </p>
-
-          </div>
-
-          <v-btn
-            block
-            color="#facc15"
-            elevation="0"
-            height="50"
-            class="main-button"
-            :loading="creating"
-            :disabled="categoriesLoading"
-            @click="createRoom"
+    <section v-else-if="!canPlay" class="card center">
+      <h2>Party je dostupan prijavljenim igračima.</h2>
+      <router-link class="btn" to="/prijava">Prijava</router-link>
+    </section>
+    <div v-else class="grid">
+      <div class="card dark">
+        <h2>Napravi party.</h2>
+        <p class="muted">Odaberi što igrate i koliko dugo.</p>
+        <div class="label">
+          <span>01 / Kategorije</span>
+          <span>{{ selectedCategories.length || 'Sve' }}</span>
+        </div>
+        <div class="chips">
+          <button
+            class="chip"
+            :class="{ active: !selectedCategories.length }"
+            :aria-pressed="!selectedCategories.length"
+            @click="selectedCategories = []"
           >
-            Napravi party
-          </v-btn>
-
-          <p
-            v-if="errorMessage"
-            class="error-text"
+            Sve kategorije
+          </button>
+          <button
+            v-for="{ category, count } in categories"
+            :key="category"
+            class="chip"
+            :class="{ active: selectedCategories.includes(category) }"
+            :aria-pressed="selectedCategories.includes(category)"
+            @click="toggleCategory(category)"
           >
-            {{ errorMessage }}
-          </p>
-
-        </section>
-
-        <!-- PRIDRUŽIVANJE -->
-
-        <section class="panel">
-
-          <div class="panel-heading">
-
-            <v-icon size="22">
-              mdi-login-variant
-            </v-icon>
-
-            <h2>Pridruži se.</h2>
-
+            {{ category }} · {{ count }}
+          </button>
+        </div>
+        <p class="muted">Prazan odabir uključuje sve kategorije.</p>
+        <div class="label">
+          <span>02 / Broj pitanja</span>
+          <span>{{ questionCount }} pitanja</span>
+        </div>
+        <div class="presets">
+          <button
+            v-for="[n, label] in presets"
+            :key="n"
+            class="preset"
+            :class="{ active: n === questionCount }"
+            :aria-pressed="n === questionCount"
+            @click="questionCount = n"
+          >
+            <strong>{{ n }}</strong>
+            <span>{{ label }}</span>
+          </button>
+        </div>
+        <input
+          v-model.number="questionCount"
+          type="range"
+          min="5"
+          max="15"
+          aria-label="Broj pitanja"
+        />
+        <div class="summary">
+          <div>
+            <span>Pitanja</span>
+            <strong>{{ questionCount }}</strong>
           </div>
-
-          <p class="panel-text">
-            Upiši kod koji ti je poslao domaćin
-            partyja.
-          </p>
-
-          <v-text-field
-            v-model="joinCode"
-            label="Kod partyja"
-            placeholder="npr. K7M2QP"
-            variant="outlined"
-            density="comfortable"
-            maxlength="6"
-            class="code-field"
-            hide-details
-            @keyup.enter="joinRoom"
-            @input="normalizeCode"
-          />
-
-          <v-btn
-            block
-            color="#181818"
-            elevation="0"
-            height="50"
-            class="main-button join-button"
-            :loading="joining"
-            :disabled="joinCode.length < 4"
-            @click="joinRoom"
-          >
-            Pridruži se partyju
-          </v-btn>
-
-          <p
-            v-if="joinError"
-            class="error-text"
-          >
-            {{ joinError }}
-          </p>
-
-          <!-- PRAVILA -->
-
-          <div class="rules">
-
-            <h3>Kako funkcionira?</h3>
-
-            <ul>
-
-              <li>
-                Domaćin odabire <strong>5–15 pitanja</strong>
-                i kategorije.
-              </li>
-
-              <li>
-                Nakon klika na „Započni igru” svi
-                vide <strong>odbijanje 5 sekundi</strong>.
-              </li>
-
-              <li>
-                Svako pitanje: <strong>5 s pregled</strong>
-                i <strong>20 s za odgovor</strong>.
-              </li>
-
-              <li>
-                Tipovi: odaberi točan odgovor,
-                izbaci uljeza, procijeni raspon
-                i unesi točan odgovor.
-              </li>
-
-              <li>
-                Brži točan odgovor nosi više bodova,
-                a nakon svakog pitanja vidiš
-                novi poredak.
-              </li>
-
-            </ul>
-
+          <div>
+            <span>Dostupno</span>
+            <strong>{{ categoriesLoading ? '…' : available }}</strong>
           </div>
-
-        </section>
-
+          <div>
+            <span>Trajanje (oko)</span>
+            <strong>{{ Math.ceil((5 + questionCount * 30) / 60) }} min</strong>
+          </div>
+        </div>
+        <p
+          v-if="
+            !categoriesLoading && !errorMessage && available < questionCount
+          "
+          class="error"
+          role="alert"
+        >
+          Nema dovoljno pitanja u odabranim kategorijama.
+        </p>
+        <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+        <button
+          :disabled="creating || categoriesLoading || available < questionCount"
+          @click="createRoom"
+          class="btn full"
+        >
+          Napravi party →
+        </button>
       </div>
-
-    </template>
-
-  </v-container>
-
+      <aside class="card">
+        <h2>Već imaš kod?</h2>
+        <p class="muted">Pridruži se prijateljima u njihovoj sobi.</p>
+        <input
+          class="codeinput"
+          :value="joinCode"
+          @input="normalizeCode"
+          @keyup.enter="joinRoom"
+          maxlength="6"
+          placeholder="K7M2QP"
+          aria-label="Kod sobe"
+          autocomplete="off"
+        />
+        <button
+          :disabled="joinCode.length < 4 || creating"
+          @click="joinRoom"
+          class="btn black full"
+        >
+          Pridruži se partyju →
+        </button>
+        <div class="spacer"></div>
+        <h3>Kako funkcionira?</h3>
+        <div class="rule">
+          <b>01</b>
+          <p>Domaćin odabire kategorije i 5–15 pitanja.</p>
+        </div>
+        <div class="rule">
+          <b>02</b>
+          <p>5 s za pregled, 20 s za odgovor.</p>
+        </div>
+        <div class="rule">
+          <b>03</b>
+          <p>
+            Brži točan odgovor nosi više bodova. Nakon svakog pitanja vidiš
+            poredak.
+          </p>
+        </div>
+        <div class="rule">
+          <b>04</b>
+          <p>Osvoji XP i O-Coinse, bez utjecaja na dnevnu rang-listu.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
 </template>
-
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/authStore'
-import { usePartyStore } from '@/stores/partyStore'
 
-import {
-  getPartyCategories,
-} from '@/services/partyService'
+import { getPartyCategories, createParty } from '@/services/partyService'
 
 const router = useRouter()
 
 const authStore = useAuthStore()
-const partyStore = usePartyStore()
+const presets = [
+  [5, 'Brza'],
+  [7, 'Klasična'],
+  [10, 'Dulja'],
+  [15, 'Maraton'],
+]
+const available = computed(() =>
+  categories.value
+    .filter(
+      (row) =>
+        !selectedCategories.value.length ||
+        selectedCategories.value.includes(row.category)
+    )
+    .reduce((sum, row) => sum + row.count, 0)
+)
 
 const categories = ref([])
 const categoriesLoading = ref(false)
@@ -288,370 +184,84 @@ const questionCount = ref(7)
 const joinCode = ref('')
 
 const creating = ref(false)
-const joining = ref(false)
 
 const errorMessage = ref('')
-const joinError = ref('')
 
-const canPlay = computed(() =>
-
-  authStore.initialized &&
-  authStore.isAuthenticated &&
-  !authStore.isRecovery &&
-  !authStore.user?.is_anonymous
-
+const canPlay = computed(
+  () =>
+    authStore.initialized &&
+    authStore.isAuthenticated &&
+    !authStore.isRecovery &&
+    !authStore.user?.is_anonymous
 )
 
 function toggleCategory(category) {
-
-  selectedCategories.value = selectedCategories
-    .value.includes(category)
-    ? selectedCategories.value.filter(
-        item => item !== category
-      )
+  selectedCategories.value = selectedCategories.value.includes(category)
+    ? selectedCategories.value.filter((item) => item !== category)
     : [...selectedCategories.value, category]
 }
 
-function normalizeCode() {
-
-  joinCode.value = joinCode.value
+function normalizeCode(event) {
+  joinCode.value = event.target.value
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 6)
+  event.target.value = joinCode.value
 }
 
 async function createRoom() {
+  if (creating.value || !canPlay.value || available.value < questionCount.value)
+    return
 
-  if (creating.value || !canPlay.value) return
-
+  const playerId = authStore.userId
   creating.value = true
   errorMessage.value = ''
 
   try {
-
-    const created = await partyStore.create(
+    const created = await createParty(
       selectedCategories.value,
       questionCount.value
     )
 
+    if (!canPlay.value || playerId !== authStore.userId) return
     router.push({
       name: 'party-room',
       params: { code: created.code },
     })
-
   } catch (error) {
-
-    errorMessage.value =
-      error.message ||
-      'Party nije moguće kreirati.'
-
+    errorMessage.value = error.message || 'Party nije moguće kreirati.'
   } finally {
-
     creating.value = false
   }
 }
 
-async function joinRoom() {
-
-  normalizeCode()
-
-  if (joining.value || joinCode.value.length < 4) return
-
-  if (!canPlay.value) {
-
-    router.push({ name: 'login' })
-    return
+function joinRoom() {
+  if (!creating.value && joinCode.value.length >= 4) {
+    router.push({ name: 'party-room', params: { code: joinCode.value } })
   }
-
-  joining.value = true
-  joinError.value = ''
-
-  router.push({
-    name: 'party-room',
-    params: { code: joinCode.value },
-  })
 }
-
-onMounted(async () => {
-
-  if (!canPlay.value) return
-
-  categoriesLoading.value = true
-
-  try {
-
-    categories.value = await getPartyCategories()
-
-  } catch (error) {
-
-    errorMessage.value =
-      'Kategorije trenutno nisu dostupne.'
-
-    console.warn('[Party]', error)
-
-  } finally {
-
-    categoriesLoading.value = false
-  }
-})
+watch(
+  canPlay,
+  async (allowed, _, cleanup) => {
+    if (!allowed) return
+    let active = true
+    cleanup(() => {
+      active = false
+    })
+    categoriesLoading.value = true
+    errorMessage.value = ''
+    try {
+      const rows = await getPartyCategories()
+      if (active) categories.value = rows
+    } catch {
+      if (active)
+        errorMessage.value =
+          'Kategorije trenutno nisu dostupne. Osvježi stranicu za novi pokušaj.'
+    } finally {
+      if (active) categoriesLoading.value = false
+    }
+  },
+  { immediate: true }
+)
 </script>
-
-<style scoped>
-.party-page {
-  max-width: 980px;
-  margin: 0 auto;
-  padding-top: 40px;
-  padding-bottom: 64px;
-}
-
-.page-heading {
-  margin-bottom: 26px;
-}
-
-.eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #66645d;
-  margin-bottom: 8px;
-}
-
-.page-heading h1 {
-  font-size: clamp(34px, 6vw, 52px);
-  font-weight: 700;
-  letter-spacing: -2px;
-  line-height: 1.1;
-}
-
-.page-heading p {
-  margin-top: 10px;
-  color: #66645d;
-  font-size: 14px;
-  max-width: 560px;
-}
-
-.state-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-  background: #fffdf6;
-  border: 1px solid #d8d5ca;
-  border-radius: 14px;
-  padding: 40px 24px;
-}
-
-.state-card h2 {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.state-card p {
-  color: #66645d;
-  font-size: 14px;
-  max-width: 420px;
-}
-
-.party-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.panel {
-  background: #fffdf6;
-  border: 1px solid #d8d5ca;
-  border-radius: 16px;
-  padding: 24px;
-  min-width: 0;
-}
-
-.panel-dark {
-  background: #181818;
-  color: #fffdf6;
-  border-color: #181818;
-}
-
-.panel-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  color: #facc15;
-}
-
-.panel-dark .panel-heading {
-  color: #facc15;
-}
-
-.panel-heading h2 {
-  font-size: 20px;
-  font-weight: 700;
-  color: inherit;
-}
-
-.panel-dark .panel-heading h2 {
-  color: #fffdf6;
-}
-
-.panel-text {
-  font-size: 13px;
-  line-height: 1.7;
-  color: #66645d;
-  margin-bottom: 18px;
-}
-
-.panel-dark .panel-text {
-  color: #b9b6ac;
-}
-
-.field-block {
-  margin-bottom: 20px;
-}
-
-.field-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #8a8778;
-  margin-bottom: 10px;
-}
-
-.panel-dark .field-label {
-  color: #b9b6ac;
-}
-
-.field-hint {
-  font-size: 11px;
-  line-height: 1.6;
-  color: #8a8778;
-  margin-top: 10px;
-}
-
-.panel-dark .field-hint {
-  color: #9a978c;
-}
-
-.field-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.field-value {
-  color: #facc15;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-
-  padding: 7px 11px;
-  border-radius: 20px;
-
-  background: #242424;
-  color: #e6e3d8;
-  border: 1px solid #3d3d3d;
-
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.chip-active {
-  background: #facc15;
-  color: #181818;
-  border-color: #facc15;
-}
-
-.chip-count {
-  font-size: 10px;
-  opacity: 0.7;
-}
-
-.main-button {
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 700;
-  border-radius: 10px;
-  color: #181818 !important;
-}
-
-.join-button {
-  color: #fffdf6 !important;
-  margin-top: 16px;
-}
-
-.code-field {
-  margin-top: 4px;
-}
-
-.code-field :deep(input) {
-  letter-spacing: 4px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.error-text {
-  color: #f87171;
-  font-size: 12px;
-  margin-top: 12px;
-}
-
-.rules {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid #e3e0d4;
-}
-
-.rules h3 {
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-
-.rules ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 18px;
-  color: #66645d;
-  font-size: 12px;
-  line-height: 1.65;
-}
-
-.rules strong {
-  color: #181818;
-}
-
-@media (max-width: 900px) {
-  .party-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 599px) {
-  .party-page {
-    padding-top: 24px;
-  }
-
-  .panel {
-    padding: 18px;
-  }
-}
-</style>
+<style scoped src="@/styles/party.css"></style>

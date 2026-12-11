@@ -47,6 +47,7 @@
           elevation="0"
           class="invite-button accept"
           :loading="busy === 'accept'"
+          :disabled="Boolean(busy)"
           @click="accept"
         >
           Prihvati
@@ -78,7 +79,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { usePartyInviteStore }
@@ -99,10 +100,13 @@ const invite = computed(() =>
 // ODGOVOR NA POZIV
 // =====================================
 
+watch(() => invite.value?.id, () => { errorMessage.value = '' })
+
 async function accept() {
 
   if (!invite.value || busy.value) return
 
+  const code = invite.value.code
   busy.value = 'accept'
   errorMessage.value = ''
 
@@ -117,7 +121,7 @@ async function accept() {
 
       await router.push({
         name: 'party-room',
-        params: { code: result.code },
+        params: { code: result.code || code },
       })
     }
 
