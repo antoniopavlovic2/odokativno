@@ -47,6 +47,7 @@
           elevation="0"
           class="invite-button accept"
           :loading="busy === 'accept'"
+          :disabled="Boolean(busy)"
           @click="accept"
         >
           Prihvati
@@ -306,4 +307,9 @@ async function decline() {
     transition: none;
   }
 }
+
+/* PARTY 2.0 */
+.invite-toast { border: 2px solid #facc15; box-shadow: 0 4px 0 #d4a72c, 0 18px 48px rgba(0, 0, 0, .35); }
+.invite-icon { border: 1px solid #facc15; }
+@media (max-width: 599px) { .invite-actions { justify-content: stretch; } .invite-actions .invite-button { flex: 1; min-height: 38px; } }
 </style>

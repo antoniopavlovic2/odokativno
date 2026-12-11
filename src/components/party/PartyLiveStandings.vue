@@ -97,6 +97,7 @@
             </template>
           </span>
 
+          <PlayerAvatar :username="player.username" :avatar="appearanceFor(player.username)?.avatar" :frame="appearanceFor(player.username)?.frame" :size="34" class="standing-avatar" />
           <div class="player-block">
 
             <div class="player-line">
@@ -191,6 +192,10 @@ import {
   onMounted,
   onBeforeUnmount,
 } from 'vue'
+import PlayerAvatar from '@/components/players/PlayerAvatar.vue'
+import { injectPlayerAppearances } from '@/composables/usePlayerAppearances'
+
+const { appearanceFor } = injectPlayerAppearances()
 
 const props = defineProps({
 
@@ -878,4 +883,12 @@ onBeforeUnmount(() => {
     transition: none;
   }
 }
+
+/* PARTY 2.0 */
+.standings-card { border: 2px solid #facc15; }
+.standings-header { background: #242424; padding: 14px; border-radius: 12px; }
+.standing-avatar { flex-shrink: 0; }
+.next-number { font-size: 36px; }
+@media (max-width: 599px) { .standing-row { padding: 8px 6px; gap: 6px; } .place { width: 22px; } .movement { width: 24px; } .player-name { font-size: 12px; } .standings-card { max-height: calc(100dvh - 44px); } }
+@media (max-width: 360px) { .standing-avatar { display: none; } }
 </style>

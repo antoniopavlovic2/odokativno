@@ -40,6 +40,7 @@
         class="option"
         :class="optionClass(index)"
         :disabled="locked"
+        :aria-pressed="selected === index"
         @click="selected = index"
       >
 
@@ -137,6 +138,9 @@
         elevation="0"
         :loading="submitting"
         :disabled="!canConfirm"
+        block
+        height="48"
+        append-icon="mdi-check"
         @click="confirm"
       >
         Potvrdi odgovor
@@ -153,9 +157,7 @@
             : 'mdi-check-circle-outline' }}
         </v-icon>
 
-        {{ phase === 'review'
-          ? 'Pregled pitanja — odgovor slijedi'
-          : 'Odgovor je poslan' }}
+        {{ lockedLabel }}
 
       </div>
 
@@ -250,6 +252,14 @@ const locked = computed(() =>
   props.submitting
 
 )
+
+const lockedLabel = computed(() => {
+  if (props.phase === 'review') return 'Pregled pitanja — odgovor slijedi'
+  if (props.submitting) return 'Šaljem odgovor…'
+  if (props.hasAnswered) return 'Odgovor je poslan'
+  if (props.phase === 'reveal') return 'Vrijeme za odgovor je završilo'
+  return 'Pričekaj sljedeće pitanje'
+})
 
 const correctIndex = computed(() =>
   Number(props.question.correct)
@@ -653,4 +663,17 @@ h2 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* PARTY 2.0 */
+.question-panel { border: 2px solid #181818; box-shadow: 0 4px 0 #d4a72c; }
+.question-panel h2 { font-size: clamp(23px, 4vw, 34px); }
+.option { min-height: 70px; border-color: #4a4a4a; }
+.option-selected { background: #494019; border-color: #facc15; }
+.option:focus-visible { outline: 2px solid #facc15; outline-offset: 3px; }
+.option-correct { border-color: #4ade80; background: #153b23; }
+.option-wrong { border-color: #f87171; background: #532b2b; }
+.range-values { background: #292929; border: 1px solid #4a4a4a; border-radius: 12px; padding: 14px; }
+.actions { justify-content: stretch; }
+.locked { width: 100%; background: #292929; border-radius: 10px; padding: 12px; }
+@media (prefers-reduced-motion: reduce) { .option { transition: none; } }
 </style>

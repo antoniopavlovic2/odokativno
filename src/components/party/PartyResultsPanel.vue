@@ -5,10 +5,10 @@
     <header class="results-header">
 
       <span class="eyebrow">
-        PARTY ZAVRŠEN
+        <v-icon size="18">mdi-trophy-outline</v-icon> PARTY ZAVRŠEN
       </span>
 
-      <h2>Konačni poredak.</h2>
+      <h2>To je to! Odlična partija.</h2>
 
       <p v-if="questionCount">
         {{ questionCount }} pitanja ·
@@ -28,6 +28,7 @@
         :class="'place-' + player.place"
       >
 
+        <PlayerAvatar :username="player.username" :avatar="appearanceFor(player.username)?.avatar" :frame="appearanceFor(player.username)?.frame" :size="54" class="podium-avatar" />
         <span class="podium-place">
           {{ player.place }}.
         </span>
@@ -71,7 +72,8 @@
         </span>
 
         <span class="cell-name">
-          {{ player.username }}
+          <PlayerAvatar :username="player.username" :avatar="appearanceFor(player.username)?.avatar" :frame="appearanceFor(player.username)?.frame" :size="28" />
+          <span>{{ player.username }}</span>
         </span>
 
         <span>
@@ -173,6 +175,10 @@
 
 <script setup>
 import { computed } from 'vue'
+import PlayerAvatar from '@/components/players/PlayerAvatar.vue'
+import { injectPlayerAppearances } from '@/composables/usePlayerAppearances'
+
+const { appearanceFor } = injectPlayerAppearances()
 
 const props = defineProps({
 
@@ -425,4 +431,23 @@ function formatNumber(value) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* PARTY 2.0 */
+.results { border: 2px solid #181818; box-shadow: 0 4px 0 #d4a72c; }
+.results-header { background: #facc15; border-radius: 14px; padding: 20px; color: #181818; }
+.results-header .eyebrow, .results-header p { color: #45350c; }
+.podium { align-items: end; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.podium-card { align-items: center; text-align: center; min-height: 154px; padding: 12px 6px; background: #303030; }
+.podium-card.place-1 { background: #facc15; color: #181818; min-height: 202px; order: 2; border-color: #facc15; }
+.podium-card.place-2 { background: #d6d6d6; color: #181818; min-height: 180px; order: 1; }
+.podium-card.place-3 { background: #deb38a; color: #181818; order: 3; }
+.podium-card .podium-place { color: #181818; font-size: 24px; }
+.podium-card .podium-score { color: #3d342d; font-weight: 700; }
+.podium-avatar { margin-bottom: 4px; }
+.cell-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cell-name > span { min-width: 0; overflow-wrap: anywhere; }
+.my-reward-item { border: 1px solid #555; }
+.actions .action:first-child { background: #facc15 !important; color: #181818 !important; }
+@media (max-width: 599px) { .results-header { padding: 16px; } .podium { gap: 6px; } .podium-name { font-size: 12px; } .podium-score { font-size: 11px; } .table-row { grid-template-columns: 22px minmax(0, 1fr) 54px 58px; gap: 5px; padding: 8px 6px; } .actions .action { width: 100%; } }
+@media (max-width: 360px) { .podium-card { padding: 8px 4px; } .cell-name :deep(.player-avatar) { display: none; } }
 </style>

@@ -14,7 +14,7 @@
 
       <p>
         Okupi ekipu, podijeli kod i igrajte
-        friendly kviz u stvarnom vremenu.
+        kviz s prijateljima u stvarnom vremenu.
       </p>
 
     </header>
@@ -47,7 +47,23 @@
 
     </section>
 
+    <section v-else-if="!authStore.initialized" class="state-card" aria-live="polite">
+      <v-progress-circular indeterminate color="primary" size="32" />
+      <p>Učitavanje računa…</p>
+    </section>
+
     <template v-else>
+
+      <div class="party-intro">
+        <div>
+          <span class="intro-kicker">MULTIPLAYER / PARTY</span>
+          <strong>Okupi ekipu.</strong>
+          <p>Četiri vrste pitanja. Jedan pobjednik.</p>
+        </div>
+        <div class="intro-icon" aria-hidden="true">
+          <v-icon size="44">mdi-account-group-outline</v-icon>
+        </div>
+      </div>
 
       <div class="party-grid">
 
@@ -72,11 +88,29 @@
 
           <div class="field-block">
 
-            <span class="field-label">
-              Kategorije
-            </span>
+            <div class="field-row">
+              <span class="field-label">01 / Kategorije</span>
+              <span class="selection-count">{{ selectedCategories.length || 'Sve' }}</span>
+            </div>
 
-            <div class="chips">
+            <p v-if="categoriesLoading" class="field-hint" role="status">Učitavanje kategorija…</p>
+            <div v-else-if="categoriesError" class="category-error" role="alert">
+              <span>{{ categoriesError }}</span>
+              <v-btn size="small" variant="text" color="#facc15" @click="loadCategories">Pokušaj ponovno</v-btn>
+            </div>
+            <div v-else class="chips">
+
+              <button
+                type="button"
+                class="chip"
+                :class="{ 'chip-active': !selectedCategories.length }"
+                :aria-pressed="!selectedCategories.length"
+                :disabled="creating"
+                @click="selectedCategories = []"
+              >
+                <v-icon size="15">mdi-shuffle-variant</v-icon>
+                Sve kategorije
+              </button>
 
               <button
                 v-for="category in categories"
@@ -89,6 +123,8 @@
                       category.category
                     )
                 }"
+                :aria-pressed="selectedCategories.includes(category.category)"
+                :disabled="creating"
                 @click="toggleCategory(category.category)"
               >
                 {{ category.category }}
@@ -113,7 +149,7 @@
             <div class="field-row">
 
               <span class="field-label">
-                Broj pitanja
+                02 / Broj pitanja
               </span>
 
               <strong class="field-value">
@@ -122,8 +158,25 @@
 
             </div>
 
+            <div class="round-presets" aria-label="Brzi odabir broja pitanja">
+              <button
+                v-for="preset in roundPresets"
+                :key="preset.count"
+                type="button"
+                :class="{ 'preset-active': questionCount === preset.count }"
+                :aria-pressed="questionCount === preset.count"
+                :disabled="creating"
+                @click="questionCount = preset.count"
+              >
+                <strong>{{ preset.count }}</strong>
+                <span>{{ preset.label }}</span>
+              </button>
+            </div>
+
             <v-slider
               v-model="questionCount"
+              :disabled="creating"
+              aria-label="Broj pitanja"
               :min="5"
               :max="15"
               :step="1"
@@ -140,6 +193,15 @@
 
           </div>
 
+          <div class="party-summary" aria-live="polite">
+            <div><span>Pitanja</span><strong>{{ questionCount }}</strong></div>
+            <div><span>Dostupno</span><strong>{{ categoriesLoading || categoriesError ? '–' : availableQuestions }}</strong></div>
+            <div><span>Trajanje (oko)</span><strong>{{ estimatedMinutes }} min</strong></div>
+          </div>
+          <p v-if="insufficientQuestions" class="error-text" role="alert">
+            Nema dovoljno pitanja u odabranim kategorijama. Dodaj kategorije ili smanji broj pitanja.
+          </p>
+
           <v-btn
             block
             color="#facc15"
@@ -147,7 +209,8 @@
             height="50"
             class="main-button"
             :loading="creating"
-            :disabled="categoriesLoading"
+            :disabled="!canCreate || joining"
+            prepend-icon="mdi-arrow-right"
             @click="createRoom"
           >
             Napravi party
@@ -201,7 +264,7 @@
             height="50"
             class="main-button join-button"
             :loading="joining"
-            :disabled="joinCode.length < 4"
+            :disabled="joinCode.length < 4 || creating"
             @click="joinRoom"
           >
             Pridruži se partyju
@@ -229,7 +292,7 @@
 
               <li>
                 Nakon klika na „Započni igru” svi
-                vide <strong>odbijanje 5 sekundi</strong>.
+                vide <strong>odbrojavanje 5 sekundi</strong>.
               </li>
 
               <li>
@@ -264,7 +327,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/authStore'
@@ -281,9 +344,34 @@ const partyStore = usePartyStore()
 
 const categories = ref([])
 const categoriesLoading = ref(false)
+const categoriesError = ref('')
+let categoryRequest = 0
 
 const selectedCategories = ref([])
 const questionCount = ref(7)
+
+const roundPresets = [
+  { count: 5, label: 'Brza' },
+  { count: 7, label: 'Klasična' },
+  { count: 10, label: 'Dulja' },
+  { count: 15, label: 'Maraton' },
+]
+
+const availableQuestions = computed(() =>
+  categories.value
+    .filter(category => !selectedCategories.value.length ||
+      selectedCategories.value.includes(category.category))
+    .reduce((sum, category) => sum + (Number(category.count) || 0), 0)
+)
+
+const estimatedMinutes = computed(() =>
+  Math.ceil((5 + questionCount.value * 30) / 60)
+)
+
+const insufficientQuestions = computed(() =>
+  !categoriesLoading.value && !categoriesError.value &&
+  availableQuestions.value < questionCount.value
+)
 
 const joinCode = ref('')
 
@@ -300,6 +388,13 @@ const canPlay = computed(() =>
   !authStore.isRecovery &&
   !authStore.user?.is_anonymous
 
+)
+
+const canCreate = computed(() =>
+  canPlay.value && !categoriesLoading.value &&
+  !categoriesError.value && !insufficientQuestions.value &&
+  Number.isInteger(questionCount.value) &&
+  questionCount.value >= 5 && questionCount.value <= 15
 )
 
 function toggleCategory(category) {
@@ -322,7 +417,7 @@ function normalizeCode() {
 
 async function createRoom() {
 
-  if (creating.value || !canPlay.value) return
+  if (creating.value || joining.value || !canCreate.value) return
 
   creating.value = true
   errorMessage.value = ''
@@ -355,7 +450,7 @@ async function joinRoom() {
 
   normalizeCode()
 
-  if (joining.value || joinCode.value.length < 4) return
+  if (joining.value || creating.value || joinCode.value.length < 4) return
 
   if (!canPlay.value) {
 
@@ -366,34 +461,55 @@ async function joinRoom() {
   joining.value = true
   joinError.value = ''
 
-  router.push({
-    name: 'party-room',
-    params: { code: joinCode.value },
-  })
+  try {
+    await router.push({
+      name: 'party-room',
+      params: { code: joinCode.value },
+    })
+  } catch (error) {
+    joinError.value = error.message || 'Sobu nije moguće otvoriti.'
+  } finally {
+    joining.value = false
+  }
 }
 
-onMounted(async () => {
+async function loadCategories() {
 
   if (!canPlay.value) return
 
+  const request = ++categoryRequest
   categoriesLoading.value = true
+  categoriesError.value = ''
 
   try {
 
-    categories.value = await getPartyCategories()
+    const data = await getPartyCategories()
+    if (request !== categoryRequest) return
+    categories.value = data
+    selectedCategories.value = selectedCategories.value.filter(name =>
+      data.some(category => category.category === name)
+    )
 
   } catch (error) {
 
-    errorMessage.value =
-      'Kategorije trenutno nisu dostupne.'
-
+    if (request !== categoryRequest) return
+    categoriesError.value = 'Kategorije trenutno nisu dostupne.'
     console.warn('[Party]', error)
 
   } finally {
 
-    categoriesLoading.value = false
+    if (request === categoryRequest) categoriesLoading.value = false
   }
-})
+}
+
+watch([canPlay, () => authStore.userId], ([allowed]) => {
+  categoryRequest++
+  categories.value = []
+  selectedCategories.value = []
+  categoriesLoading.value = false
+  categoriesError.value = ''
+  if (allowed) void loadCategories()
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -654,4 +770,33 @@ onMounted(async () => {
     padding: 18px;
   }
 }
+
+/* PARTY 2.0 */
+.party-page { max-width: 1120px; }
+.party-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px; margin-bottom: 20px; border: 2px solid #181818; border-radius: 18px; background: #facc15; color: #181818; box-shadow: 0 4px 0 #181818; }
+.intro-kicker { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; }
+.party-intro strong { display: block; font-size: clamp(24px, 4vw, 36px); line-height: 1.2; margin: 6px 0; }
+.party-intro p { font-size: 14px; max-width: 450px; }
+.intro-icon { display: grid; place-items: center; width: 72px; height: 72px; flex-shrink: 0; border: 2px solid #181818; border-radius: 16px; }
+.party-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); }
+.panel { border: 2px solid #181818; box-shadow: 0 3px 0 #181818; }
+.panel-heading { color: #181818; }
+.selection-count { font-size: 12px; color: #facc15; font-weight: 700; }
+.chip { min-height: 36px; }
+.chip:focus-visible, .round-presets button:focus-visible { outline: 2px solid #facc15; outline-offset: 3px; }
+.chip:disabled, .round-presets button:disabled { opacity: .6; cursor: not-allowed; }
+.round-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.round-presets button { min-width: 0; padding: 12px 4px; background: #242424; color: #fffdf6; border: 1px solid #555; border-radius: 10px; cursor: pointer; }
+.round-presets strong, .round-presets span { display: block; }
+.round-presets strong { font-size: 24px; font-weight: 700; }
+.round-presets span { font-size: 10px; }
+.round-presets .preset-active { color: #181818; background: #facc15; border-color: #facc15; }
+.party-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: #242424; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+.party-summary div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.party-summary span { color: #b9b6ac; font-size: 10px; }
+.party-summary strong { color: #facc15; font-size: 17px; }
+.category-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: #fda4af; }
+.panel:not(.panel-dark) .error-text { color: #b91c1c; }
+@media (max-width: 900px) { .party-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 599px) { .party-intro { padding: 18px; } .intro-icon { width: 52px; height: 52px; } }
 </style>
