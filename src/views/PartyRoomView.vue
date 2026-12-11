@@ -316,6 +316,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/authStore'
 import { usePartyStore } from '@/stores/partyStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 import PartyQuestionPanel from '@/components/party/PartyQuestionPanel.vue'
 
@@ -328,6 +329,7 @@ import { presenceLabel } from '@/services/presenceService'
 import PlayerAvatar from '@/components/players/PlayerAvatar.vue'
 
 import { usePlayerAppearances } from '@/composables/usePlayerAppearances'
+import { usePartyCountdownSound } from '@/composables/usePartyCountdownSound'
 
 import {
   createParty,
@@ -340,6 +342,7 @@ const router = useRouter()
 
 const authStore = useAuthStore()
 const partyStore = usePartyStore()
+const settingsStore = useSettingsStore()
 
 const transitioning = ref(false)
 const copyStatus = ref('')
@@ -540,6 +543,8 @@ watch(
 // =====================================
 // AKCIJE
 // =====================================
+
+usePartyCountdownSound(partyStore, settingsStore.playSound)
 
 async function retry() {
   openedFor.value = ''
