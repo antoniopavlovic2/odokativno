@@ -75,6 +75,20 @@
             <strong>+{{ mine.coins }}</strong>
           </div>
         </div>
+        <div v-if="progression.canLoad && wallet.canLoad" aria-live="polite">
+          <p v-if="syncing">Osvježavam stanje…</p>
+          <p v-else-if="syncFailed">
+            Stanje nije dostupno.
+            <button type="button" class="btn ghost" @click="refreshBalances">
+              Pokušaj ponovno
+            </button>
+          </p>
+          <p v-else class="muted">
+            Stanje računa · {{ formatNumber(progression.totalXp) }} XP ·
+            {{ formatNumber(wallet.balance) }} O-Coinsa
+          </p>
+          <div class="spacer"></div>
+        </div>
         <button v-if="isHost" @click="emit('replay')" class="btn full">
           Igraj opet ↻
         </button>
@@ -87,7 +101,9 @@
   </section>
 </template>
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useProgressionStore } from '@/stores/progressionStore'
+import { useWalletStore } from '@/stores/walletStore'
 
 import PlayerAvatar from '@/components/players/PlayerAvatar.vue'
 import { usePlayerAppearances } from '@/composables/usePlayerAppearances'
@@ -114,6 +130,32 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['replay', 'new-party'])
+
+const progression = useProgressionStore()
+const wallet = useWalletStore()
+const syncing = ref(false)
+const syncFailed = ref(false)
+let refreshId = 0
+
+async function refreshBalances() {
+  const request = ++refreshId
+  syncing.value = true
+  const [xp, coins] = await Promise.all([
+    progression.loadProgress(),
+    wallet.refresh(),
+  ])
+  if (request !== refreshId) return
+  syncFailed.value = xp?.progress?.totalXp == null || coins?.balance == null
+  syncing.value = false
+}
+
+watch(
+  () => progression.canLoad && wallet.canLoad,
+  (ready) => {
+    if (ready) void refreshBalances()
+  },
+  { immediate: true }
+)
 
 const formatter = new Intl.NumberFormat('hr-HR')
 

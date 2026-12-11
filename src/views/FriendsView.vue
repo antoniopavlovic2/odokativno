@@ -180,14 +180,23 @@
               >
 
                 <router-link
-                  :to="'/igrac/' +
-                    encodeURIComponent(friend.username)"
-                  class="friend-name"
+                  :to="{ name: 'public-player', params: { username: friend.username } }"
+                  :aria-label="'Otvori profil igrača ' + friend.username"
+                  class="friend-profile"
                 >
-                  {{ friend.username }}
-                  <small class="friend-status" :class="{ online: friend.online }">
-                    ● {{ presenceLabel(friend) }}
-                  </small>
+                  <PlayerAvatar
+                    :username="friend.username"
+                    :avatar="appearanceFor(friend.username)?.avatar"
+                    :frame="appearanceFor(friend.username)?.frame"
+                    :size="42"
+                  />
+                  <span class="friend-details">
+                    <strong>{{ friend.username }}</strong>
+                    <small class="friend-status" :class="{ online: friend.online }">
+                      ● {{ presenceLabel(friend) }}
+                    </small>
+                  </span>
+                  <v-icon icon="mdi-chevron-right" size="18" aria-hidden="true" />
                 </router-link>
 
                 <v-btn
@@ -356,6 +365,8 @@ import {
 } from 'vue'
 
 import { useAuthStore } from '@/stores/authStore'
+import PlayerAvatar from '@/components/players/PlayerAvatar.vue'
+import { usePlayerAppearances } from '@/composables/usePlayerAppearances'
 import { useFriendStore } from '@/stores/friendStore'
 
 import {
@@ -366,6 +377,7 @@ import { getFriendsOverview, presenceLabel } from '@/services/presenceService'
 
 const authStore = useAuthStore()
 const friendStore = useFriendStore()
+const { appearanceFor } = usePlayerAppearances(() => friendStore.friends)
 
 const query = ref('')
 const searchResults = ref([])
@@ -722,6 +734,44 @@ onBeforeUnmount(() => {
   padding: 10px 12px;
   background: #f4f1e7;
   border-radius: 10px;
+}
+
+.friend-row {
+  background: #fffdf6;
+  border: 1px solid #e6e1d3;
+  border-radius: 14px;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+.friend-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  color: #181818;
+  text-decoration: none;
+  border-radius: 9px;
+}
+
+.friend-profile:hover,
+.friend-profile:focus-visible {
+  background: #fff4bf;
+}
+
+.friend-details {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.friend-details strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .friend-name {
