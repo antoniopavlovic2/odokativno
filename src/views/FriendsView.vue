@@ -556,7 +556,9 @@ watch(() => friendStore.canLoad ? authStore.userId : null, (id, _, cleanup) => {
     pending = true
     try {
       const overview = await getFriendsOverview()
-      if (active) friendStore.friends = overview
+      if (!active) return
+      const byName = new Map(friendStore.friends.map(friend => [friend.username, friend]))
+      friendStore.friends = overview.map(friend => ({ ...byName.get(friend.username), ...friend }))
     } catch (error) {
       console.warn('[Friends]', error)
     } finally {

@@ -18,6 +18,8 @@ export const usePresenceStore = defineStore(
     const started = ref(false)
 
     let timer = null
+    let sending = false
+    let queued = false
 
     const canPing = computed(() =>
 
@@ -33,16 +35,23 @@ export const usePresenceStore = defineStore(
     // =====================================
 
     async function ping() {
-
-      if (!canPing.value) return
-
+      if (!canPing.value || document.hidden) return
+      queued = true
+      if (sending) return
+      sending = true
       try {
-
-        await pingPresence(activity.value)
-
-      } catch (error) {
-
-        console.warn('[Presence]', error)
+        // Pošalji najnoviju stranicu nakon prethodnog zahtjeva, tako da
+        // zakašnjeli 'party' ne prepiše 'idle' nakon izlaska iz sobe.
+        while (queued && canPing.value && !document.hidden) {
+          queued = false
+          try {
+            await pingPresence(activity.value)
+          } catch (error) {
+            console.warn('[Presence]', error)
+          }
+        }
+      } finally {
+        sending = false
       }
     }
 
@@ -72,6 +81,7 @@ export const usePresenceStore = defineStore(
       }
 
       started.value = false
+      queued = false
       activity.value = 'idle'
     }
 

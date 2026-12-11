@@ -38,25 +38,32 @@ export async function pingPresence(activity = 'idle') {
 
 export async function getFriendsOverview() {
 
-  const data = await request(
-    'list_friends_overview'
-  )
+  let data
+  try {
+    data = await request('list_friends_with_presence')
+  } catch (error) {
+    // Starija baza tijekom objave aplikacije.
+    if (error.code !== 'PGRST202') throw error
+    data = await request('list_friends_overview')
+  }
 
   return (data || []).map(row => ({
-
     username: row.username,
-    since: row.friends_since,
-
-    online: Boolean(row.online),
-    activity: row.activity || 'idle',
-    inParty: Boolean(row.in_party),
+    ...friendPresence(row),
   }))
+}
+
+export function friendPresence(row) {
+  const online = Boolean(row.online)
+  const inParty = online && row.activity === 'party' && Boolean(row.in_party)
+  const inGame = online && row.activity === 'game'
+  return { online, inParty, activity: inGame ? 'game' : inParty ? 'party' : 'idle' }
 }
 
 export function presenceLabel(friend) {
   if (friend.online == null) return 'Status nedostupan'
   if (!friend.online) return 'Offline'
   if (friend.activity === 'game') return 'U igri'
-  if (friend.inParty || friend.activity === 'party') return 'U partyju'
+  if (friend.inParty) return 'U partyju'
   return 'Online'
 }

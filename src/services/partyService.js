@@ -1,4 +1,5 @@
 import { supabase } from '@/services/supabase'
+import { friendPresence } from '@/services/presenceService'
 
 function client() {
 
@@ -86,9 +87,7 @@ export async function getPartyFriends(partyId) {
 
     username: row.username,
 
-    online: Boolean(row.online),
-    activity: row.activity || 'idle',
-    inParty: Boolean(row.in_party),
+    ...friendPresence(row),
 
     inviteId: row.invite_id || null,
     inviteStatus: row.invite_status || '',

@@ -165,8 +165,10 @@ function refreshSession() {
   if (receiveInvites.value) void invites.load()
 }
 document.addEventListener('visibilitychange', refreshSession)
+window.addEventListener('focus', refreshSession)
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', refreshSession)
+  window.removeEventListener('focus', refreshSession)
   presence.stop()
   invites.reset()
 })

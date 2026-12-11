@@ -433,17 +433,20 @@ function startInvitePolling() {
   stopInvitePolling()
 
   void loadPartyFriends()
+  inviteTimer = window.setInterval(refreshVisibleFriends, 4000)
+  window.addEventListener('focus', refreshVisibleFriends)
+  document.addEventListener('visibilitychange', refreshVisibleFriends)
+}
 
-  inviteTimer = window.setInterval(() => {
-    if (!loadingFriends && document.visibilityState === 'visible') {
-      void loadPartyFriends()
-    }
-  }, 4000)
+function refreshVisibleFriends() {
+  if (!loadingFriends && !document.hidden) void loadPartyFriends()
 }
 
 function stopInvitePolling() {
   friendRequest++
   loadingFriends = false
+  window.removeEventListener('focus', refreshVisibleFriends)
+  document.removeEventListener('visibilitychange', refreshVisibleFriends)
 
   if (inviteTimer !== null) {
     window.clearInterval(inviteTimer)
@@ -452,17 +455,12 @@ function stopInvitePolling() {
 }
 
 function canInvite(friend) {
-  return (
-    friend.online &&
-    !friend.inParty &&
-    !['game', 'party'].includes(friend.activity) &&
-    !['pending', 'accepted'].includes(friend.inviteStatus)
-  )
+  return friend.online && friend.activity === 'idle' && friend.inviteStatus !== 'pending'
 }
 
 function inviteChip(friend) {
   if (friend.inviteStatus === 'pending') return 'Pozvan'
-  if (friend.inviteStatus === 'accepted') return 'Prihvatio'
+  if (friend.inParty && friend.inviteStatus === 'accepted') return 'Prihvatio'
   return presenceLabel(friend)
 }
 
