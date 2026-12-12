@@ -141,173 +141,168 @@
 
       <div v-else class="profile-grid">
 
-        <!-- LIJEVI STUPAC -->
+        <section class="profile-hero">
 
-        <div class="main-column">
+          <!-- BANNER -->
 
-          <!-- BANNER I IDENTITET IGRAČA -->
+          <PlayerBanner
+            :banner="equipmentStore.banner"
+          />
 
-          <section class="profile-hero">
+          <!-- AVATAR I IDENTITET -->
 
-            <!-- BANNER -->
+          <div class="hero-body">
 
-            <PlayerBanner
-              :banner="equipmentStore.banner"
-            />
+            <div class="hero-identity">
 
-            <!-- AVATAR I IDENTITET -->
-
-            <div class="hero-body">
-
-              <div class="hero-identity">
-
-                <PlayerAvatar
-                  :username="profile.username"
-                  :avatar="equipmentStore.avatar"
-                  :frame="equipmentStore.frame"
-                  :size="96"
-                />
-
-                <div class="player-info">
-
-                  <h2>{{ profile.username }}</h2>
-
-                  <PlayerCosmeticTitle
-                    v-if="equipmentStore.title"
-                    :title="equipmentStore.title"
-                  />
-
-                  <p v-else-if="progressionStore.progress">
-                    {{ playerTitle }}
-                  </p>
-
-                  <p v-else>
-                    Igrač
-                  </p>
-
-                  <span class="avatar-name">
-                    {{
-                      equipmentStore.avatar?.name ||
-                      'Zadani avatar'
-                    }}
-                  </span>
-
-                </div>
-
-              </div>
-
-              <v-btn
-                class="appearance-button"
-                :to="{
-                  name: 'shop',
-                  query: { tab: 'inventory' }
-                }"
-                prepend-icon="mdi-palette-outline"
-              >
-                Uredi izgled
-              </v-btn>
-
-              <details
-                v-if="creditedItems.length"
-                class="appearance-credits"
-              >
-
-                <summary>
-                  Autori i licence vizuala
-                </summary>
-
-                <div
-                  v-for="item in creditedItems"
-                  :key="item.code"
-                  class="credit-item"
-                >
-
-                  <strong>{{ item.name }}</strong>
-
-                  <span>{{ item.imageCredit }}</span>
-
-                  <a
-                    v-if="safeUrl(item.imageSourceUrl)"
-                    :href="safeUrl(item.imageSourceUrl)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Izvor
-                  </a>
-
-                  <a
-                    v-if="licenseUrl(item.imageLicense)"
-                    :href="licenseUrl(item.imageLicense)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {{ item.imageLicense }}
-                  </a>
-
-                  <span v-else>
-                    {{ item.imageLicense }}
-                  </span>
-
-                </div>
-
-              </details>
-
-            </div>
-
-            <!-- LEVEL I XP -->
-
-            <div class="progress-zone">
-
-              <div
-                v-if="
-                  progressionStore.loading &&
-                  !progressionStore.progress
-                "
-                class="progress-loading"
-              >
-                <v-progress-circular
-                  indeterminate
-                  color="#facc15"
-                  size="22"
-                  width="3"
-                />
-
-                <span>Učitavanje iskustva...</span>
-              </div>
-
-              <div
-                v-else-if="progressionStore.errorMessage"
-                class="progress-error"
-              >
-                <p>
-                  {{ progressionStore.errorMessage }}
-                </p>
-
-                <v-btn
-                  color="#facc15"
-                  variant="outlined"
-                  size="small"
-                  @click="refreshProgress"
-                >
-                  Pokušaj ponovno
-                </v-btn>
-              </div>
-
-              <XPProgressBar
-                v-else-if="progressionStore.progress"
-                :level="progressionStore.level"
-                :xp="progressionStore.xpIntoLevel"
-                :xp-required="progressionStore.xpRequired"
+              <PlayerAvatar
+                :username="profile.username"
+                :avatar="equipmentStore.avatar"
+                :frame="equipmentStore.frame"
+                :size="96"
               />
 
-              <p v-else class="progress-error">
-                Napredak trenutačno nije dostupan.
-              </p>
+              <div class="player-info">
+
+                <h2>{{ profile.username }}</h2>
+
+                <PlayerCosmeticTitle
+                  v-if="equipmentStore.title"
+                  :title="equipmentStore.title"
+                />
+
+                <p v-else-if="progressionStore.progress">
+                  {{ playerTitle }}
+                </p>
+
+                <p v-else>
+                  Igrač
+                </p>
+
+                <span class="avatar-name">
+                  {{
+                    equipmentStore.avatar?.name ||
+                    'Zadani avatar'
+                  }}
+                </span>
+
+              </div>
 
             </div>
 
-          </section>
+            <v-btn
+              class="appearance-button"
+              :to="{
+                name: 'shop',
+                query: { tab: 'inventory' }
+              }"
+              prepend-icon="mdi-palette-outline"
+            >
+              Uredi izgled
+            </v-btn>
 
+            <details
+              v-if="creditedItems.length"
+              class="appearance-credits"
+            >
+
+              <summary>
+                Autori i licence vizuala
+              </summary>
+
+              <div
+                v-for="item in creditedItems"
+                :key="item.code"
+                class="credit-item"
+              >
+
+                <strong>{{ item.name }}</strong>
+
+                <span>{{ item.imageCredit }}</span>
+
+                <a
+                  v-if="safeUrl(item.imageSourceUrl)"
+                  :href="safeUrl(item.imageSourceUrl)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Izvor
+                </a>
+
+                <a
+                  v-if="licenseUrl(item.imageLicense)"
+                  :href="licenseUrl(item.imageLicense)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {{ item.imageLicense }}
+                </a>
+
+                <span v-else>
+                  {{ item.imageLicense }}
+                </span>
+
+              </div>
+
+            </details>
+
+          </div>
+
+          <!-- LEVEL I XP -->
+
+          <div class="progress-zone">
+
+            <div
+              v-if="
+                progressionStore.loading &&
+                !progressionStore.progress
+              "
+              class="progress-loading"
+            >
+              <v-progress-circular
+                indeterminate
+                color="#facc15"
+                size="22"
+                width="3"
+              />
+
+              <span>Učitavanje iskustva...</span>
+            </div>
+
+            <div
+              v-else-if="progressionStore.errorMessage"
+              class="progress-error"
+            >
+              <p>
+                {{ progressionStore.errorMessage }}
+              </p>
+
+              <v-btn
+                color="#facc15"
+                variant="outlined"
+                size="small"
+                @click="refreshProgress"
+              >
+                Pokušaj ponovno
+              </v-btn>
+            </div>
+
+            <XPProgressBar
+              v-else-if="progressionStore.progress"
+              :level="progressionStore.level"
+              :xp="progressionStore.xpIntoLevel"
+              :xp-required="progressionStore.xpRequired"
+            />
+
+            <p v-else class="progress-error">
+              Napredak trenutačno nije dostupan.
+            </p>
+
+          </div>
+
+        </section>
+
+        <div class="card-stack">
           <!-- XP I NOVČANIK -->
 
           <div class="reward-grid">
@@ -377,32 +372,15 @@
           >
             Dnevni izazov
           </v-btn>
-
         </div>
 
-        <!-- DESNI STUPAC -->
+        <div class="card-stack">
+          <PlayerStatistics compact />
+          <PlayerLeagueMedals :username="profile.username" />
+        </div>
 
-        <aside class="side-column">
-
-          <!-- STATISTIKA -->
-
-          <!-- STATISTIKA I TJEDNI STREAK -->
-
-        <PlayerStatistics compact />
-        <PlayerLeagueMedals
-        v-if="profile"
-        :username="profile.username"
-        />
-
-        <PlayerAchievements
-        v-if="profile"
-        :username="profile.username"
-        own-profile
-        />
-
-<!-- KOLEKCIJA -->
-
-          <!-- KOLEKCIJA -->
+        <div class="card-stack">
+          <PlayerAchievements :username="profile.username" own-profile />
 
           <section class="feature-card">
 
@@ -482,9 +460,7 @@
             </router-link>
 
           </section>
-
-        </aside>
-
+        </div>
       </div>
 
       <!-- POSTAVKE RAČUNA -->
@@ -1248,14 +1224,12 @@ onUnmounted(() => {
 .profile-grid {
   display: grid;
   grid-template-columns:
-    minmax(0, 1.3fr)
-    minmax(0, 1fr);
+    repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
 
-.main-column,
-.side-column {
+.card-stack {
   display: flex;
   flex-direction: column;
   gap: 18px;
