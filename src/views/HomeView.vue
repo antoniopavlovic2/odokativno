@@ -122,6 +122,7 @@
         </v-row>
       </v-container>
     </section>
+    <DailyPostcard />
 
         <!-- NAPREDAK IGRAČA -->
 
@@ -193,6 +194,7 @@
 </template>
 
 <script setup>
+import DailyPostcard from '@/components/DailyPostcard.vue'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 

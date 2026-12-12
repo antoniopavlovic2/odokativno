@@ -61,6 +61,8 @@
         </article>
       </section>
 
+      <DailyPostcard v-if="!gameStore.isGuest" :session-id="gameStore.sessionId" />
+
       <section class="answers-section">
         <h2>TVOJI ODGOVORI</h2>
 
@@ -261,6 +263,7 @@
 </template>
 
 <script setup>
+import DailyPostcard from '@/components/DailyPostcard.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
